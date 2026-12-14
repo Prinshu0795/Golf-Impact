@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { subscriptionService } from '../../services';
 import {
   CreditCard, Check, Calendar, XCircle, Zap, Shield,
-  Trophy, RefreshCw, AlertTriangle, IndianRupee, Clock,
+  AlertTriangle, IndianRupee, Clock,
   CheckCircle, X, ChevronRight,
 } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
@@ -50,12 +50,12 @@ const PLANS = [
 // ─── Load Razorpay Script ─────────────────────────────────────────────────────
 const loadRazorpayScript = () =>
   new Promise((resolve) => {
-    if (document.getElementById('razorpay-sdk')) return resolve(true);
+    if (window.Razorpay) return resolve(true);
     const script = document.createElement('script');
     script.id = 'razorpay-sdk';
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+    script.onerror = () => { script.remove(); resolve(false); };
     document.body.appendChild(script);
   });
 
@@ -63,10 +63,10 @@ const loadRazorpayScript = () =>
 function StatusBadge({ status, cancelAtPeriodEnd }) {
   const label = cancelAtPeriodEnd ? 'Cancels at period end' : status;
   const colorMap = {
-    active: { bg: 'rgba(16,185,129,0.12)', color: '#34d399', border: 'rgba(16,185,129,0.25)' },
-    cancelled: { bg: 'rgba(248,113,113,0.12)', color: '#f87171', border: 'rgba(248,113,113,0.25)' },
-    expired: { bg: 'rgba(251,191,36,0.12)', color: '#fbbf24', border: 'rgba(251,191,36,0.25)' },
-    past_due: { bg: 'rgba(251,191,36,0.12)', color: '#fbbf24', border: 'rgba(251,191,36,0.25)' },
+    active: { bg: 'rgba(16,185,129,0.12)', color: 'var(--color-primary)', border: 'rgba(16,185,129,0.25)' },
+    cancelled: { bg: 'rgba(248,113,113,0.12)', color: 'var(--danger)', border: 'rgba(248,113,113,0.25)' },
+    expired: { bg: 'rgba(251,191,36,0.12)', color: 'var(--amber)', border: 'rgba(251,191,36,0.25)' },
+    past_due: { bg: 'rgba(251,191,36,0.12)', color: 'var(--amber)', border: 'rgba(251,191,36,0.25)' },
   };
   const c = colorMap[cancelAtPeriodEnd ? 'cancelled' : status] || colorMap.expired;
   return (
@@ -137,7 +137,7 @@ function PlanCard({ plan, onSelect, loading, isCurrentPlan }) {
         {savings && (
           <span style={{
             padding: '0.15rem 0.6rem', borderRadius: '6px',
-            background: 'rgba(52,211,153,0.1)', color: '#34d399',
+            background: 'rgba(52,211,153,0.1)', color: 'var(--color-primary)',
             fontSize: '0.72rem', fontWeight: 700, border: '1px solid rgba(52,211,153,0.2)',
           }}>
             {savings}
@@ -202,18 +202,14 @@ export default function SubscriptionPage() {
   const [loading, setLoading] = useState(false);
   const [activePlanId, setActivePlanId] = useState(null);
   const [payments, setPayments] = useState([]);
-  const [paymentsLoading, setPaymentsLoading] = useState(false);
+  const [paymentsLoading, setPaymentsLoading] = useState(true);
   const [showCancelModal, setShowCancelModal] = useState(false);
 
   // Load payment history
-  const loadPayments = useCallback(async () => {
-    setPaymentsLoading(true);
-    try {
-      const res = await subscriptionService.getPayments();
-      setPayments(res.payments || []);
-    } catch { setPayments([]); }
-    finally { setPaymentsLoading(false); }
-  }, []);
+  const loadPayments = useCallback(() => subscriptionService.getPayments()
+    .then(res => setPayments(res.payments || []))
+    .catch(() => setPayments([]))
+    .finally(() => setPaymentsLoading(false)), []);
 
   useEffect(() => { loadPayments(); }, [loadPayments]);
 
@@ -390,7 +386,7 @@ export default function SubscriptionPage() {
                   style={{
                     padding: '0.625rem 1.125rem', borderRadius: '10px', fontWeight: 600,
                     fontSize: '0.85rem', cursor: 'pointer',
-                    background: 'rgba(248,113,113,0.08)', color: '#f87171',
+                    background: 'rgba(248,113,113,0.08)', color: 'var(--danger)',
                     border: '1px solid rgba(248,113,113,0.2)',
                     display: 'flex', alignItems: 'center', gap: '0.375rem',
                     transition: 'all 0.2s',
@@ -594,7 +590,7 @@ export default function SubscriptionPage() {
                   onClick={handleCancel}
                   style={{
                     flex: 1, padding: '0.75rem', borderRadius: '10px',
-                    background: 'rgba(248,113,113,0.1)', color: '#f87171',
+                    background: 'rgba(248,113,113,0.1)', color: 'var(--danger)',
                     border: '1px solid rgba(248,113,113,0.25)', cursor: 'pointer', fontWeight: 700,
                   }}
                 >

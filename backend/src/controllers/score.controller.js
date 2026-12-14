@@ -1,5 +1,10 @@
 const supabase = require('../config/supabase');
 
+function validDate(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+}
+
 const MAX_SCORES = 5;
 const MIN_SCORE = 1;
 const MAX_SCORE = 45;
@@ -28,15 +33,15 @@ const addScore = async (req, res, next) => {
     const { score, score_date, notes } = req.body;
 
     // Validation
-    const scoreNum = parseInt(score);
-    if (isNaN(scoreNum) || scoreNum < MIN_SCORE || scoreNum > MAX_SCORE) {
+    const scoreNum = Number(score);
+    if (!Number.isInteger(scoreNum) || !['number', 'string'].includes(typeof score) || scoreNum < MIN_SCORE || scoreNum > MAX_SCORE) {
       return res.status(400).json({
         success: false,
         message: `Score must be between ${MIN_SCORE} and ${MAX_SCORE}.`,
       });
     }
 
-    if (!score_date) {
+    if (!validDate(score_date)) {
       return res.status(400).json({ success: false, message: 'Score date is required.' });
     }
 
@@ -55,16 +60,14 @@ const addScore = async (req, res, next) => {
     // Get current scores count
     const { data: currentScores, error: fetchError } = await supabase
       .from('scores')
-      .select('id, created_at')
+      .select('id, score_date')
       .eq('user_id', req.user.id)
-      .order('created_at', { ascending: true });
+      .order('score_date', { ascending: true });
 
     if (fetchError) throw fetchError;
 
-    // If at max capacity, delete the oldest
-    if (currentScores.length >= MAX_SCORES) {
-      const oldest = currentScores[0];
-      await supabase.from('scores').delete().eq('id', oldest.id);
+    if (currentScores.length >= MAX_SCORES && score_date < currentScores[0].score_date) {
+      return res.status(400).json({ success:false, message:'Enter a date newer than your oldest saved round.' });
     }
 
     // Insert new score
@@ -80,6 +83,11 @@ const addScore = async (req, res, next) => {
       .single();
 
     if (error) throw error;
+
+    if (currentScores.length >= MAX_SCORES) {
+      const { error: trimError } = await supabase.from('scores').delete().eq('id', currentScores[0].id);
+      if (trimError) throw trimError;
+    }
 
     res.status(201).json({
       success: true,
@@ -113,8 +121,8 @@ const updateScore = async (req, res, next) => {
 
     // Validate score
     if (score !== undefined) {
-      const scoreNum = parseInt(score);
-      if (isNaN(scoreNum) || scoreNum < MIN_SCORE || scoreNum > MAX_SCORE) {
+      const scoreNum = Number(score);
+      if (!Number.isInteger(scoreNum) || !['number', 'string'].includes(typeof score) || scoreNum < MIN_SCORE || scoreNum > MAX_SCORE) {
         return res.status(400).json({
           success: false,
           message: `Score must be between ${MIN_SCORE} and ${MAX_SCORE}.`,
@@ -122,7 +130,9 @@ const updateScore = async (req, res, next) => {
       }
     }
 
-    // Check for duplicate date (if date is changing)
+    if (score_date !== undefined && !validDate(score_date)) {
+      return res.status(400).json({ success:false, message:'Invalid score date.' });
+    }
     if (score_date && score_date !== existing.score_date) {
       const { data: dupDate } = await supabase
         .from('scores')
@@ -138,7 +148,7 @@ const updateScore = async (req, res, next) => {
     }
 
     const updates = {};
-    if (score !== undefined) updates.score = parseInt(score);
+    if (score !== undefined) updates.score = Number(score);
     if (score_date !== undefined) updates.score_date = score_date;
     if (notes !== undefined) updates.notes = notes;
 

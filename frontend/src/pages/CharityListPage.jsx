@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { charityService } from '../services';
-import { Search, Filter, Heart, ExternalLink } from 'lucide-react';
+import { Search, Heart, ExternalLink } from 'lucide-react';
 import Spinner from '../components/ui/Spinner';
 
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } };
@@ -14,19 +14,27 @@ export default function CharityListPage() {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
 
-  const fetchCharities = async () => {
-    setLoading(true);
-    try {
-      const [charRes, catRes] = await Promise.all([
-        charityService.getCharities({ search: search || undefined, category: activeCategory || undefined }),
-        charityService.getCategories(),
-      ]);
-      setCharities(charRes.charities || []);
-      setCategories(catRes.categories || []);
-    } catch {} finally { setLoading(false); }
-  };
+  const [failure, setFailure] = useState('');
+  useEffect(() => {
+    charityService.getCategories().then(res => setCategories(res.categories || [])).catch(() => setCategories([]));
+  }, []);
 
-  useEffect(() => { fetchCharities(); }, [search, activeCategory]);
+  useEffect(() => {
+    let current = true;
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setFailure('');
+      try {
+        const res = await charityService.getCharities({search: search || undefined, category: activeCategory || undefined});
+        if (current) setCharities(res.charities || []);
+      } catch (err) {
+        if (current) setFailure(err.message);
+      } finally {
+        if (current) setLoading(false);
+      }
+    }, 180);
+    return () => { current = false; clearTimeout(timer); };
+  }, [search, activeCategory]);
 
   return (
     <div style={{ paddingTop: '80px', minHeight: '100vh' }}>
@@ -58,7 +66,7 @@ export default function CharityListPage() {
               style={{ padding: '0.375rem 1rem', borderRadius: '9999px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
                 background: activeCategory === cat ? 'rgba(16,185,129,0.15)' : 'var(--bg-border-light)',
                 border: activeCategory === cat ? '1px solid rgba(16,185,129,0.4)' : '1px solid var(--bg-border-light)',
-                color: activeCategory === cat ? '#34d399' : 'var(--text-secondary)',
+                color: activeCategory === cat ? 'var(--color-primary)' : 'var(--text-secondary)',
               }}>
               {cat || 'All'}
             </button>
@@ -67,7 +75,7 @@ export default function CharityListPage() {
 
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '3rem' }}><Spinner size={36} /></div>
-        ) : charities.length === 0 ? (
+        ) : failure ? <p role="alert">{failure}</p> : charities.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>No charities found. Try adjusting your search.</div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
@@ -75,14 +83,14 @@ export default function CharityListPage() {
               <motion.div key={charity.id} variants={fadeUp} initial="hidden" animate="visible" transition={{ delay: i * 0.05 }}
                 className="card" style={{ padding: '1.5rem', overflow: 'hidden' }}>
                 {charity.is_featured && (
-                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#fbbf24', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', padding: '0.15rem 0.6rem', borderRadius: '6px', display: 'inline-block', marginBottom: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--amber)', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', padding: '0.15rem 0.6rem', borderRadius: '6px', display: 'inline-block', marginBottom: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     ⭐ Featured
                   </div>
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.625rem' }}>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'var(--bg-border-light)', padding: '0.2rem 0.5rem', borderRadius: '6px' }}>{charity.category}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: '#34d399', fontSize: '0.8rem', fontWeight: 600 }}>
-                    <Heart size={13} fill="#34d399" /> ${parseFloat(charity.total_raised || 0).toLocaleString()} raised
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: 'var(--color-primary)', fontSize: '0.8rem', fontWeight: 600 }}>
+                    <Heart size={13} fill="#34d399" /> ₹{parseFloat(charity.total_raised || 0).toLocaleString()} raised
                   </div>
                 </div>
                 <h3 style={{ fontWeight: 700, marginBottom: '0.5rem', fontSize: '1rem' }}>{charity.name}</h3>

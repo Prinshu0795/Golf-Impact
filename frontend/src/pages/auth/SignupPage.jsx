@@ -1,11 +1,12 @@
+import BrandLogo from '../../components/BrandLogo'
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { charityService } from '../../services';
-import { Eye, EyeOff, Target, Mail, Lock, User, Heart } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, Heart } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 
 export default function SignupPage() {
@@ -15,7 +16,7 @@ export default function SignupPage() {
   const { signup } = useAuth();
   const { success, error } = useToast();
   const navigate = useNavigate();
-  const { register, handleSubmit, watch, formState: { errors } } = useForm({ defaultValues: { donation_pct: 10 } });
+  const { register, handleSubmit, control, formState: { errors } } = useForm({ defaultValues: { donation_pct: 10 } });
 
   useEffect(() => {
     charityService.getCharities().then((res) => setCharities(res.charities || [])).catch(() => { });
@@ -34,17 +35,17 @@ export default function SignupPage() {
     }
   };
 
-  const donationPct = watch('donation_pct', 10);
+  const donationPct = useWatch({control, name:'donation_pct', defaultValue:10});
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1.5rem', paddingTop: '6rem', background: 'var(--bg-base)', position: 'relative' }}>
+    <div className="auth-page" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1.5rem', paddingTop: '6rem', background: 'var(--bg-base)', position: 'relative' }}>
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at center top, rgba(16,185,129,0.08) 0%, transparent 60%)', pointerEvents: 'none' }} />
       <div className="bg-grid" style={{ position: 'absolute', inset: 0, opacity: 0.3, pointerEvents: 'none' }} />
 
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
         style={{ width: '100%', maxWidth: '480px', position: 'relative', zIndex: 1 }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img src="/logo.png" alt="GolfImpact" style={{ width: '180px', height: 'auto', maxWidth: '100%', margin: '0 auto 1rem' }} />
+          <BrandLogo/>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.25rem' }}>Create Your Account</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Join Golf Impact and start making a difference</p>
         </div>
@@ -59,7 +60,7 @@ export default function SignupPage() {
                 type="text" className="input-field" placeholder=" Enter Your Name " id="signup-name"
                 style={{ paddingLeft: '2.5rem' }} />
             </div>
-            {errors.full_name && <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.full_name.message}</p>}
+            {errors.full_name && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.full_name.message}</p>}
           </div>
 
           {/* Email */}
@@ -71,7 +72,7 @@ export default function SignupPage() {
                 type="email" className="input-field" placeholder="you@example.com" id="signup-email"
                 style={{ paddingLeft: '2.5rem' }} />
             </div>
-            {errors.email && <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.email.message}</p>}
+            {errors.email && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.email.message}</p>}
           </div>
 
           {/* Password */}
@@ -82,11 +83,11 @@ export default function SignupPage() {
               <input {...register('password', { required: 'Password is required', minLength: { value: 8, message: 'Minimum 8 characters' } })}
                 type={showPw ? 'text' : 'password'} className="input-field" placeholder="Min 8 characters" id="signup-password"
                 style={{ paddingLeft: '2.5rem', paddingRight: '3rem' }} />
-              <button type="button" onClick={() => setShowPw(!showPw)} style={{ position: 'absolute', right: '0.875rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+              <button type="button" aria-label="Toggle password visibility" onClick={() => setShowPw(!showPw)} style={{ position: 'absolute', right: '0.875rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
                 {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
-            {errors.password && <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.password.message}</p>}
+            {errors.password && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.password.message}</p>}
           </div>
 
           {/* Charity Selection */}
@@ -107,11 +108,11 @@ export default function SignupPage() {
           <div>
             <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.625rem' }}>
               <span>Donation Percentage</span>
-              <span style={{ color: '#34d399', fontWeight: 700 }}>{donationPct}%</span>
+              <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>{donationPct}%</span>
             </label>
             <input {...register('donation_pct', { min: 10, max: 100 })}
               type="range" min="10" max="100" step="5" id="signup-donation"
-              style={{ width: '100%', accentColor: '#10b981', cursor: 'pointer' }} />
+              style={{ width: '100%', accentColor: 'var(--color-primary)', cursor: 'pointer' }} />
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
               <span>10% (min)</span><span>100%</span>
             </div>
@@ -124,7 +125,7 @@ export default function SignupPage() {
 
           <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
             Already have an account?{' '}
-            <Link to="/login" style={{ color: '#22C55E', fontWeight: 600 }}>Sign in</Link>
+            <Link to="/login" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>Sign in</Link>
           </p>
         </form>
       </motion.div>

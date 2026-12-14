@@ -1,10 +1,11 @@
+import BrandLogo from '../../components/BrandLogo'
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { useToast } from '../../context/ToastContext';
 import { authService } from '../../services';
-import { Target, Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 
 export default function ResetPasswordPage() {
@@ -19,9 +20,9 @@ export default function ResetPasswordPage() {
   
   const { error } = useToast();
   const navigate = useNavigate();
-  const { register, handleSubmit, watch, formState: { errors } } = useForm();
+  const { register, handleSubmit, control, formState: { errors } } = useForm();
   
-  const newPassword = watch('new_password');
+  const newPassword = useWatch({control, name:'new_password'});
 
   useEffect(() => {
     if (!token || !id) {
@@ -47,14 +48,14 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1.5rem', paddingTop: '6rem', background: 'var(--bg-base)', position: 'relative' }}>
+    <div className="auth-page" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1.5rem', paddingTop: '6rem', background: 'var(--bg-base)', position: 'relative' }}>
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at center top, rgba(99,102,241,0.1) 0%, transparent 60%)', pointerEvents: 'none' }} />
       <div className="bg-grid" style={{ position: 'absolute', inset: 0, opacity: 0.3, pointerEvents: 'none' }} />
 
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
         style={{ width: '100%', maxWidth: '420px', position: 'relative', zIndex: 1 }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img src="/logo.png" alt="GolfImpact" style={{ width: '180px', height: 'auto', maxWidth: '100%', margin: '0 auto 1rem' }} />
+          <BrandLogo/>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.25rem' }}>Reset Password</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Enter your new password below.</p>
         </div>
@@ -87,11 +88,11 @@ export default function ResetPasswordPage() {
                     })}
                     type={showPw ? 'text' : 'password'} className="input-field" placeholder="Enter new password"
                     style={{ paddingLeft: '2.5rem', paddingRight: '3rem' }} />
-                  <button type="button" onClick={() => setShowPw(!showPw)} style={{ position: 'absolute', right: '0.875rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                  <button type="button" aria-label="Toggle password visibility" onClick={() => setShowPw(!showPw)} style={{ position: 'absolute', right: '0.875rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-                {errors.new_password && <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.new_password.message}</p>}
+                {errors.new_password && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.new_password.message}</p>}
               </div>
 
               <div>
@@ -104,11 +105,11 @@ export default function ResetPasswordPage() {
                     })}
                     type={showConfirmPw ? 'text' : 'password'} className="input-field" placeholder="Confirm new password"
                     style={{ paddingLeft: '2.5rem', paddingRight: '3rem' }} />
-                  <button type="button" onClick={() => setShowConfirmPw(!showConfirmPw)} style={{ position: 'absolute', right: '0.875rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                  <button type="button" aria-label="Toggle password visibility" onClick={() => setShowConfirmPw(!showConfirmPw)} style={{ position: 'absolute', right: '0.875rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
                     {showConfirmPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-                {errors.confirm_password && <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.confirm_password.message}</p>}
+                {errors.confirm_password && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.confirm_password.message}</p>}
               </div>
 
               <button type="submit" className="btn-primary" disabled={loading} style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>

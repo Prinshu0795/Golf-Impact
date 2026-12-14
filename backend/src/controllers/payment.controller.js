@@ -11,9 +11,10 @@ const PLANS = {
 // ─── POST /api/payments/create-order ─────────────────────────────────────────
 const createOrder = async (req, res, next) => {
   try {
+    if (!razorpay) return res.status(503).json({message:'Payments are not configured.'});
     const { plan } = req.body;
 
-    if (!PLANS[plan]) {
+    if (!Object.hasOwn(PLANS, plan)) {
       return res.status(400).json({ success: false, message: 'Invalid plan. Choose monthly or yearly.' });
     }
 
@@ -37,7 +38,7 @@ const createOrder = async (req, res, next) => {
 
 
     // Persist order in payments table (pending)
-    await supabase.from('payments').insert({
+    const { error: orderError } = await supabase.from('payments').insert({
       user_id:          req.user.id,
       provider:         'razorpay',
       provider_order_id: order.id,
@@ -48,6 +49,7 @@ const createOrder = async (req, res, next) => {
       description:      `${planConfig.name} subscription`,
     });
 
+    if (orderError) throw orderError;
     return res.json({
       success:  true,
       orderId:  order.id,
@@ -69,7 +71,7 @@ const verifyPayment = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Missing payment verification fields.' });
     }
 
-    if (!PLANS[plan]) {
+    if (!Object.hasOwn(PLANS, plan)) {
       return res.status(400).json({ success: false, message: 'Invalid plan.' });
     }
 
@@ -83,16 +85,21 @@ const verifyPayment = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Payment signature verification failed.' });
     }
 
-    // ── Replay Protection: check if this payment_id already used ───────────
-    const { data: existingPayment } = await supabase
-      .from('payments')
-      .select('id')
-      .eq('provider_payment_id', razorpay_payment_id)
-      .single();
-
-    if (existingPayment) {
-      return res.status(409).json({ success: false, message: 'Payment already processed.' });
+    const { data: order, error: orderError } = await supabase.from('payments')
+      .select('id, amount, currency, status, provider_payment_id, metadata')
+      .eq('provider_order_id', razorpay_order_id).eq('user_id', req.user.id).single();
+    if (orderError || !order || Number(order.amount) * 100 !== PLANS[plan].amount ||
+        order.currency !== PLANS[plan].currency ||
+        (order.provider_payment_id && order.provider_payment_id !== razorpay_payment_id)) {
+      return res.status(400).json({success:false, message:'Payment does not match your order.'});
     }
+    if (order.metadata?.activated || order.status === 'refunded') {
+      return res.status(409).json({message:'Payment already processed.'});
+    }
+    const { data: activated, error: lookupError } = await supabase.from('subscriptions')
+      .select('id').eq('razorpay_payment_id', razorpay_payment_id).limit(1);
+    if (lookupError) throw lookupError;
+    if (activated.length) return res.status(409).json({message:'Payment already processed.'});
 
     const planConfig = PLANS[plan];
     const now = new Date();
@@ -107,8 +114,9 @@ const verifyPayment = async (req, res, next) => {
       .limit(1)
       .single();
 
+    let saved;
     if (existing) {
-      await supabase.from('subscriptions').update({
+      saved = await supabase.from('subscriptions').update({
         plan,
         status:               'active',
         razorpay_order_id,
@@ -123,7 +131,7 @@ const verifyPayment = async (req, res, next) => {
         cancelled_at:         null,
       }).eq('id', existing.id);
     } else {
-      await supabase.from('subscriptions').insert({
+      saved = await supabase.from('subscriptions').insert({
         user_id: req.user.id,
         plan,
         status:               'active',
@@ -139,14 +147,17 @@ const verifyPayment = async (req, res, next) => {
       });
     }
 
+    if (saved.error) throw saved.error;
     // ── Update Payment Record ──────────────────────────────────────────────
-    await supabase
+    const {error: paymentError} = await supabase
       .from('payments')
       .update({
+        metadata: {...order.metadata, activated:true},
         provider_payment_id: razorpay_payment_id,
         status:              'completed',
       })
-      .eq('provider_order_id', razorpay_order_id);
+      .eq('id', order.id);
+    if (paymentError) throw paymentError;
 
     return res.json({
       success:    true,
@@ -164,7 +175,8 @@ const handleWebhook = async (req, res) => {
   const signature = req.headers['x-razorpay-signature'];
 
   // Verify webhook signature
-  if (webhookSecret && signature) {
+  if (!webhookSecret || !signature) return res.status(400).json({error:'Webhook signature required'});
+  {
     const expectedSignature = crypto
       .createHmac('sha256', webhookSecret)
       .update(req.body)

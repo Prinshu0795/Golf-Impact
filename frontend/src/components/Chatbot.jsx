@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send, Trash2, Bot, User } from 'lucide-react';
 import api from '../services/api';
@@ -37,7 +37,7 @@ const Chatbot = () => {
   const handleSend = async (textToSend = input) => {
     if (!textToSend.trim() || isLoading) return;
 
-    const userMessage = { id: Date.now(), role: 'user', text: textToSend.trim() };
+    const userMessage = { id: crypto.randomUUID(), role: 'user', text: textToSend.trim() };
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setError(null);
@@ -54,15 +54,23 @@ const Chatbot = () => {
       });
 
       const aiMessage = {
-        id: Date.now() + 1,
+        id: crypto.randomUUID(),
         role: 'model',
         text: response.reply
       };
       
       setMessages((prev) => [...prev, aiMessage]);
-    } catch (err) {
-      console.error(err);
-      setError("Sorry, I'm having trouble connecting right now. Please try again in a moment.");
+    } catch {
+      const answers = [
+        'Track rounds, join monthly draws with a subscription, and choose a charity to receive a share of your winnings.',
+        'Activate a subscription and log your rounds in My Scores. Your latest five scores are entered automatically.',
+        'Open My Scores in the dashboard and choose Add Score. Enter a score from 1 to 45 and the date you played.',
+        'Match every number in a three-, four- or five-number draw. Each distinct score counts once. If you win, submit proof in Rewards.',
+        'Open Support from the main menu and send a message using the contact form.'
+      ];
+      const answer = answers[QUICK_QUESTIONS.indexOf(textToSend)];
+      if (answer) setMessages(prev => [...prev, {id:crypto.randomUUID(), role:'model', text:answer}]);
+      else setError('Chat is unavailable. Try a suggested question or visit Support.');
     } finally {
       setIsLoading(false);
     }
@@ -78,7 +86,7 @@ const Chatbot = () => {
   const clearChat = () => {
     setMessages([
       {
-        id: Date.now(),
+        id: crypto.randomUUID(),
         role: 'model',
         text: "Hi! 👋 I'm GolfImpact AI.\n\nI can help you understand GolfImpact, golf scoring, monthly draws, assessments, and more.\n\nWhat would you like to know?"
       }
@@ -94,8 +102,8 @@ const Chatbot = () => {
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            onClick={() => setIsOpen(true)}
-            className="fixed bottom-24 right-6 z-[9999] p-4 bg-emerald-600 text-white rounded-full shadow-lg hover:bg-emerald-700 hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 flex items-center justify-center group"
+            aria-label="Open chat" onClick={() => setIsOpen(true)}
+            className="fixed bottom-5 right-5 z-[90] p-4 bg-[#105c40] text-white rounded-full shadow-lg hover:bg-emerald-700 hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 flex items-center justify-center group"
           >
             <MessageSquare className="w-6 h-6 group-hover:scale-110 transition-transform" />
           </motion.button>
@@ -109,9 +117,9 @@ const Chatbot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-24 right-6 z-[9999] w-[380px] max-w-[calc(100vw-2rem)] h-[600px] max-h-[calc(100vh-6rem)] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden"
+            className="fixed bottom-5 right-5 z-[90] w-[380px] max-w-[calc(100vw-2rem)] h-[600px] max-h-[calc(100vh-6rem)] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden"
           >
-            <div className="bg-emerald-600 text-white p-4 flex items-center justify-between shadow-sm shrink-0">
+            <div className="bg-[#105c40] text-white p-4 flex items-center justify-between shadow-sm shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
                   <Bot className="w-5 h-5 text-white" />
@@ -149,14 +157,14 @@ const Chatbot = () => {
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                       msg.role === 'user' 
                         ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' 
-                        : 'bg-emerald-600 text-white'
+                        : 'bg-[#105c40] text-white'
                     }`}>
                       {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                     </div>
                     <div
                       className={`p-3 rounded-2xl text-sm ${
                         msg.role === 'user'
-                          ? 'bg-emerald-600 text-white rounded-tr-sm'
+                          ? 'bg-[#105c40] text-white rounded-tr-sm'
                           : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 shadow-sm border border-gray-100 dark:border-gray-700 rounded-tl-sm'
                       }`}
                     >
@@ -183,7 +191,7 @@ const Chatbot = () => {
               {isLoading && (
                 <div className="flex justify-start">
                   <div className="flex gap-2 max-w-[85%] flex-row">
-                    <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#105c40] text-white flex items-center justify-center shrink-0">
                       <Bot className="w-4 h-4" />
                     </div>
                     <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-tl-sm flex items-center gap-1">
@@ -218,7 +226,7 @@ const Chatbot = () => {
                 <button
                   onClick={() => handleSend()}
                   disabled={!input.trim() || isLoading}
-                  className="absolute right-2 bottom-2 p-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center justify-center"
+                  className="absolute right-2 bottom-2 p-1.5 bg-[#105c40] hover:bg-emerald-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center justify-center"
                 >
                   <Send className="w-4 h-4" />
                 </button>

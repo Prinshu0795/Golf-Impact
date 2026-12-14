@@ -31,7 +31,7 @@ export default function SupportPage() {
       setSubmitted(true);
       setForm({ name: '', email: '', message: '' });
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to send message. Please try again.');
+      setError(err?.message || 'Failed to send message. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -158,7 +158,7 @@ export default function SupportPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.25rem', lineHeight: 1.6 }}>
               Call us directly for urgent queries. We're available during business hours.
             </p>
-            <p style={{ color: '#22C55E', fontWeight: 600, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
+            <p style={{ color: 'var(--color-primary)', fontWeight: 600, fontSize: '1.1rem', marginBottom: '1.5rem' }}>
               {SUPPORT_PHONE_DISPLAY}
             </p>
             <a
@@ -282,7 +282,7 @@ export default function SupportPage() {
                 <div style={{
                   padding: '0.75rem 1rem', borderRadius: '10px',
                   background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)',
-                  color: '#f87171', fontSize: '0.875rem',
+                  color: 'var(--danger)', fontSize: '0.875rem',
                 }}>
                   {error}
                 </div>

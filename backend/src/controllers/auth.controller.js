@@ -15,7 +15,7 @@ const signup = async (req, res, next) => {
     if (password.length < 8) {
       return res.status(400).json({ success: false, message: 'Password must be at least 8 characters.' });
     }
-    if (donation_pct < 10 || donation_pct > 100) {
+    if (!Number.isFinite(Number(donation_pct)) || donation_pct < 10 || donation_pct > 100) {
       return res.status(400).json({ success: false, message: 'Donation percentage must be between 10% and 100%.' });
     }
 
@@ -161,7 +161,7 @@ const changePassword = async (req, res, next) => {
 
     const isValid = await bcrypt.compare(current_password, user.password_hash);
     if (!isValid) {
-      return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
+      return res.status(400).json({ success: false, message: 'Current password is incorrect.' });
     }
 
     const password_hash = await bcrypt.hash(new_password, 12);
@@ -214,14 +214,14 @@ const forgotPassword = async (req, res, next) => {
           subject: 'Reset your password - Golf Impact',
           html: `<p>You requested a password reset. Click the link below to set a new password. This link expires in 15 minutes.</p><p><a href="${resetLink}">Reset Password</a></p>`,
         });
-      } else {
+      } else if (process.env.NODE_ENV === 'development') {
         console.log('\\n--- PASSWORD RESET LINK ---');
         console.log(resetLink);
         console.log('---------------------------\\n');
       }
     } catch (emailErr) {
       console.error('Email send failed:', emailErr);
-      console.log('Fallback link:', resetLink);
+
     }
 
     res.json({ success: true, message: 'If an account with that email exists, a reset link has been sent.' });

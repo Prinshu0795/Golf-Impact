@@ -1,16 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useToast } from '../../context/ToastContext'
+import { useCallback, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { MessageSquare, CheckCircle, Clock, User, Mail, RefreshCw, Trash2 } from 'lucide-react';
+import { MessageSquare, Clock, User, Mail, RefreshCw, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import Spinner from '../../components/ui/Spinner';
 
 export default function AdminSupport() {
+  const { error } = useToast();
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
   const [filter, setFilter] = useState('all'); // all | open | resolved
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.get('/support/messages');
@@ -20,9 +22,12 @@ export default function AdminSupport() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const timer = setTimeout(load, 100);
+    return () => clearTimeout(timer);
+  }, [load]);
 
   const toggleStatus = async (id, currentStatus) => {
     const newStatus = currentStatus === 'resolved' ? 'open' : 'resolved';
@@ -30,7 +35,7 @@ export default function AdminSupport() {
     try {
       await api.put(`/support/messages/${id}/status`, { status: newStatus });
       setMessages((prev) => prev.map((m) => m.id === id ? { ...m, status: newStatus } : m));
-    } catch {}
+    } catch (err) { error(err.message); }
     setUpdatingId(null);
   };
 
@@ -40,7 +45,7 @@ export default function AdminSupport() {
     try {
       await api.delete(`/support/messages/${id}`);
       setMessages((prev) => prev.filter((m) => m.id !== id));
-    } catch {}
+    } catch (err) { error(err.message); }
     setUpdatingId(null);
   };
 
@@ -142,7 +147,7 @@ export default function AdminSupport() {
                         checked={isResolved}
                         onChange={() => toggleStatus(msg.id, msg.status)}
                         disabled={updatingId === msg.id}
-                        style={{ width: '16px', height: '16px', accentColor: '#10b981', cursor: 'inherit' }}
+                        style={{ width: '16px', height: '16px', accentColor: 'var(--color-primary)', cursor: 'inherit' }}
                       />
                       Mark as Resolved
                     </label>

@@ -39,6 +39,9 @@ const getDrawById = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Draw not found.' });
     }
 
+    if (req.user.role !== 'admin' && draw.status !== 'published') {
+      return res.status(404).json({success:false, message:'Draw not found.'});
+    }
     // Only show entries if user is admin or it's their own entry
     if (req.user?.role !== 'admin') {
       draw.draw_entries = draw.draw_entries?.filter((e) => e.user_id === req.user?.id);
@@ -65,7 +68,7 @@ const getMyDrawResults = async (req, res, next) => {
 
     if (error) throw error;
 
-    res.json({ success: true, entries });
+    res.json({ success: true, entries: entries.filter(entry => entry.draws?.status === 'published') });
   } catch (err) {
     next(err);
   }
@@ -74,9 +77,9 @@ const getMyDrawResults = async (req, res, next) => {
 // POST /api/draws/simulate (admin)
 const simulateDraw = async (req, res, next) => {
   try {
-    const { draw_type = '5match', mode = 'random', draw_date, prize_pool = 0 } = req.body;
+    const { draw_type = '5match', mode = 'random', draw_date, jackpot_amount = 0 } = req.body;
 
-    const result = await drawService.simulate({ draw_type, mode, draw_date: draw_date || new Date().toISOString().split('T')[0], prize_pool });
+    const result = await drawService.simulate({ draw_type, mode, draw_date: draw_date || new Date().toISOString().split('T')[0], jackpot_amount });
 
     res.json({ success: true, message: 'Draw simulated successfully!', result });
   } catch (err) {
@@ -93,7 +96,7 @@ const runDraw = async (req, res, next) => {
       draw_type,
       mode,
       draw_date: draw_date || new Date().toISOString().split('T')[0],
-      jackpot_amount: parseFloat(jackpot_amount),
+      jackpot_amount,
       created_by: req.user.id,
     });
 

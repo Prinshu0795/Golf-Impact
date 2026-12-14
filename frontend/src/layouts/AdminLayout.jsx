@@ -1,8 +1,10 @@
+import ThemeToggle from '../components/FloatingThemeToggle'
+import BrandLogo from '../components/BrandLogo'
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Users, Shuffle, Heart, Trophy, BarChart3, LogOut, Target, ArrowLeft, MessageSquare, Menu, X } from 'lucide-react';
+import { Users, Shuffle, Heart, Trophy, BarChart3, LogOut, ArrowLeft, MessageSquare, Menu } from 'lucide-react';
 
 const adminNav = [
   { path: '/admin', label: 'Dashboard', icon: BarChart3, end: true },
@@ -19,34 +21,26 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const handleLogout = async () => { await logout(); navigate('/'); };
 
-  const SidebarContent = () => (
+  const sidebarContent = (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1.5rem 1rem' }}>
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ marginBottom: '0.5rem' }}>
-          <img src="/logo.png" alt="GolfImpact" style={{ width: '130px', height: 'auto', maxWidth: '100%' }} />
+          <BrandLogo/>
         </div>
-        <p style={{ fontSize: '0.75rem', color: '#64748b' }}>Golf Impact Management</p>
+        <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Golf Impact Management</p>
       </div>
 
       {/* Admin user */}
       <div style={{ padding: '0.75rem', background: 'rgba(245,158,11,0.06)', borderRadius: '10px', border: '1px solid rgba(245,158,11,0.15)', marginBottom: '1.5rem' }}>
-        <p style={{ fontWeight: 600, fontSize: '0.8rem', color: '#fbbf24' }}>👑 {user?.full_name}</p>
-        <p style={{ fontSize: '0.7rem', color: '#64748b' }}>Administrator</p>
+        <p style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--color-primary)' }}>{user?.full_name}</p>
+        <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Administrator</p>
       </div>
 
       <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
         {adminNav.map(({ path, label, icon: Icon, end }) => (
           <NavLink key={path} to={path} end={end}
             onClick={() => setSidebarOpen(false)}
-            style={({ isActive }) => ({
-              display: 'flex', alignItems: 'center', gap: '0.75rem',
-              padding: '0.625rem 0.75rem', borderRadius: '10px',
-              fontSize: '0.875rem', fontWeight: 500, textDecoration: 'none',
-              transition: 'all 0.2s',
-              background: isActive ? 'rgba(245,158,11,0.12)' : 'transparent',
-              color: isActive ? '#fbbf24' : '#94a3b8',
-              border: isActive ? '1px solid rgba(245,158,11,0.2)' : '1px solid transparent',
-            })}
+            className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}
           >
             <Icon size={17} />
             {label}
@@ -55,12 +49,13 @@ export default function AdminLayout() {
       </nav>
 
       <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-        <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 0.75rem', borderRadius: '10px', fontSize: '0.875rem', color: '#94a3b8', textDecoration: 'none', transition: 'color 0.2s' }}
+        <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 0.75rem', borderRadius: '10px', fontSize: '0.875rem', color: 'var(--text-muted)', textDecoration: 'none', transition: 'color 0.2s' }}
           onMouseEnter={(e) => e.currentTarget.style.color = '#f8fafc'}
           onMouseLeave={(e) => e.currentTarget.style.color = '#94a3b8'}>
           <ArrowLeft size={17} /> Back to Dashboard
         </Link>
-        <button onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 0.75rem', borderRadius: '10px', fontSize: '0.875rem', color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', width: '100%', fontWeight: 500 }}>
+        <ThemeToggle/>
+      <button onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 0.75rem', borderRadius: '10px', fontSize: '0.875rem', color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', width: '100%', fontWeight: 500 }}>
           <LogOut size={17} /> Sign Out
         </button>
       </div>
@@ -71,7 +66,7 @@ export default function AdminLayout() {
     <div style={{ display: 'flex', minHeight: '100vh', background: 'transparent' }}>
       {/* Admin Sidebar */}
       <aside className="hidden md:flex flex-col flex-shrink-0 sticky top-0 h-screen overflow-y-auto" style={{ width: '240px', background: 'var(--bg-surface)', borderRight: '1px solid var(--bg-border)' }}>
-        <SidebarContent />
+        {sidebarContent}
       </aside>
 
       {/* Mobile sidebar overlay */}
@@ -87,7 +82,7 @@ export default function AdminLayout() {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: '240px', background: 'var(--bg-surface)', zIndex: 201, overflowY: 'auto', borderRight: '1px solid var(--bg-border)' }}
             >
-              <SidebarContent />
+              {sidebarContent}
             </motion.aside>
           </>
         )}
@@ -97,10 +92,10 @@ export default function AdminLayout() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Mobile topbar */}
         <div className="flex md:hidden items-center justify-between p-4 border-b" style={{ background: 'var(--bg-surface)', borderColor: 'var(--bg-border)' }}>
-          <button onClick={() => setSidebarOpen(true)} className="text-amber-400 bg-transparent border-none cursor-pointer p-1">
+          <button aria-label="Open navigation" onClick={() => setSidebarOpen(true)} className="text-amber-400 bg-transparent border-none cursor-pointer p-1">
             <Menu size={24} />
           </button>
-          <img src="/logo.png" alt="GolfImpact" style={{ width: '120px', height: 'auto' }} />
+          <BrandLogo/>
           <div style={{ width: '24px' }} />
         </div>
 

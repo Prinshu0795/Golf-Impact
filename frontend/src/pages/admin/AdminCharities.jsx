@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { useToast } from '../../context/ToastContext';
 import { adminService } from '../../services';
-import { Plus, Edit2, Trash2, Check, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, Check } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 import Modal from '../../components/ui/Modal';
 
@@ -19,7 +19,7 @@ function CharityForm({ onSubmit, defaultValues, loading }) {
           ) : (
             <input {...register(field, { required: required ? `${label} is required` : false })} type="text" className="input-field" />
           )}
-          {errors[field] && <p style={{ color: '#f87171', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors[field].message}</p>}
+          {errors[field] && <p style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors[field].message}</p>}
         </div>
       ))}
       <label style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.875rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
@@ -99,13 +99,13 @@ export default function AdminCharities() {
                 </div>
                 <div style={{ display: 'flex', gap: '0.375rem' }}>
                   <button onClick={() => setEditCharity(c)} style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '8px', padding: '0.35rem', cursor: 'pointer', color: 'var(--color-primary-light)' }}><Edit2 size={14} /></button>
-                  <button onClick={() => handleDelete(c.id)} style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '8px', padding: '0.35rem', cursor: 'pointer', color: '#f87171' }}><Trash2 size={14} /></button>
+                  <button onClick={() => handleDelete(c.id)} style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '8px', padding: '0.35rem', cursor: 'pointer', color: 'var(--danger)' }}><Trash2 size={14} /></button>
                 </div>
               </div>
               <h4 style={{ fontWeight: 700, marginBottom: '0.25rem' }}>{c.name}</h4>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>{c.category}</p>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{c.short_description}</p>
-              <p style={{ fontSize: '0.75rem', color: '#34d399', marginTop: '0.5rem', fontWeight: 600 }}>${parseFloat(c.total_raised || 0).toLocaleString()} raised</p>
+              <p style={{ fontSize: '0.75rem', color: 'var(--color-primary)', marginTop: '0.5rem', fontWeight: 600 }}>₹{parseFloat(c.total_raised || 0).toLocaleString()} raised</p>
             </motion.div>
           ))}
         </div>

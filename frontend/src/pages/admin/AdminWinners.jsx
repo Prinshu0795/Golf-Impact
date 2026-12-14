@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useCallback, useState, useEffect } from 'react';
 import { useToast } from '../../context/ToastContext';
 import { winnerService } from '../../services';
-import { Check, X, DollarSign, Clock, Filter } from 'lucide-react';
+import { Check, X, IndianRupee } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 import Modal from '../../components/ui/Modal';
 
+const apiRoot = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
 const STATUS_FILTERS = ['', 'pending', 'approved', 'rejected', 'paid'];
 
 export default function AdminWinners() {
@@ -19,17 +19,20 @@ export default function AdminWinners() {
   const [saving, setSaving] = useState(false);
   const { success, error } = useToast();
 
-  const fetchVerifications = async () => {
+  const fetchVerifications = useCallback(async () => {
     setLoading(true);
     try {
       const res = await winnerService.getAllVerifications({ status: statusFilter || undefined, page });
       setVerifications(res.verifications || []);
       setPagination(res.pagination || {});
-    } catch (e) { error('Failed to load verifications'); }
+    } catch { error('Failed to load verifications'); }
     finally { setLoading(false); }
-  };
+  }, [statusFilter, page, error]);
 
-  useEffect(() => { fetchVerifications(); }, [statusFilter, page]);
+  useEffect(() => {
+    const timer = setTimeout(fetchVerifications, 100);
+    return () => clearTimeout(timer);
+  }, [fetchVerifications]);
 
   const handleReview = async (status) => {
     setSaving(true);
@@ -43,10 +46,15 @@ export default function AdminWinners() {
     finally { setSaving(false); }
   };
 
-  const handleMarkPaid = async (id) => {
+  const handleMarkPaid = async (winner) => {
+    if (!winner.users?.charity_id) return error('The winner must select a charity first.');
+    const gross = Math.round(Number(winner.prize_amount) * 100);
+    const share = Math.round(gross * Math.round(Number(winner.users.donation_pct ?? 10)*100) / 10000);
+    if (!window.confirm('Confirm external payout of ₹' + ((gross-share)/100).toFixed(2) +
+      ' to the player? ₹' + (share/100).toFixed(2) + ' will be logged as a pending charity donation. This does not send funds.')) return;
     try {
-      await winnerService.markPaid(id);
-      success('Marked as paid!');
+      await winnerService.markPaid(winner.id);
+      success('Payout recorded. Charity transfer pending.');
       fetchVerifications();
     } catch (e) { error(e.message); }
   };
@@ -90,11 +98,11 @@ export default function AdminWinners() {
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{v.users?.email}</div>
                   </td>
                   <td style={{ fontSize: '0.85rem' }}>{v.draws?.draw_type?.toUpperCase()} · {v.draws?.draw_date ? new Date(v.draws.draw_date).toLocaleDateString() : '—'}</td>
-                  <td style={{ fontWeight: 700, color: '#fbbf24', fontFamily: 'Outfit' }}>${parseFloat(v.prize_amount).toFixed(2)}</td>
+                  <td style={{ fontWeight: 700, color: 'var(--amber)', fontFamily: 'inherit' }}>₹{parseFloat(v.prize_amount).toFixed(2)}</td>
                   <td><span className={`badge badge-${v.status === 'paid' ? 'success' : v.status === 'approved' ? 'info' : v.status === 'rejected' ? 'danger' : 'warning'}`}>{v.status}</span></td>
                   <td>
                     {v.proof_url ? (
-                      <a href={v.proof_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary-light)', fontSize: '0.8rem' }}>View Proof</a>
+                      <a href={apiRoot + v.proof_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary-light)', fontSize: '0.8rem' }}>View Proof</a>
                     ) : <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Not submitted</span>}
                   </td>
                   <td style={{ fontSize: '0.8rem' }}>{new Date(v.created_at).toLocaleDateString()}</td>
@@ -106,8 +114,8 @@ export default function AdminWinners() {
                         </button>
                       )}
                       {v.status === 'approved' && (
-                        <button onClick={() => handleMarkPaid(v.id)} style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: '8px', padding: '0.3rem 0.6rem', cursor: 'pointer', color: '#34d399', fontSize: '0.75rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <DollarSign size={12} /> Mark Paid
+                        <button onClick={() => handleMarkPaid(v)} style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: '8px', padding: '0.3rem 0.6rem', cursor: 'pointer', color: 'var(--color-primary)', fontSize: '0.75rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <IndianRupee size={12} /> Mark Paid
                         </button>
                       )}
                     </div>
@@ -125,8 +133,8 @@ export default function AdminWinners() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div style={{ padding: '1rem', background: 'var(--bg-border-light)', borderRadius: '10px' }}>
               <p><strong style={{ color: 'var(--text-primary)' }}>{reviewModal.users?.full_name}</strong></p>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Prize: ${parseFloat(reviewModal.prize_amount).toFixed(2)}</p>
-              {reviewModal.proof_url && <a href={reviewModal.proof_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.85rem', color: 'var(--color-primary-light)' }}>View Proof Document →</a>}
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Prize: ₹{parseFloat(reviewModal.prize_amount).toFixed(2)}</p>
+              {reviewModal.proof_url && <a href={apiRoot + reviewModal.proof_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.85rem', color: 'var(--color-primary-light)' }}>View Proof Document →</a>}
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Admin Notes (optional)</label>

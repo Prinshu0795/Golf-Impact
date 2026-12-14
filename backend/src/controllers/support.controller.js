@@ -51,6 +51,7 @@ const updateStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
+    if (!['open','resolved'].includes(status)) return res.status(400).json({message:'Invalid message status.'});
 
     const { error } = await supabase
       .from('support_messages')

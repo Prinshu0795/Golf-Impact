@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useCallback, useState, useEffect } from 'react';
 import { useToast } from '../../context/ToastContext';
 import { adminService } from '../../services';
-import { Search, Edit2, Check, X } from 'lucide-react';
+import { Search, Edit2 } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 import Modal from '../../components/ui/Modal';
 
@@ -16,17 +15,20 @@ export default function AdminUsers() {
   const [saving, setSaving] = useState(false);
   const { success, error } = useToast();
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
       const res = await adminService.getUsers({ search: search || undefined, page });
       setUsers(res.users || []);
       setPagination(res.pagination || {});
-    } catch (e) { error('Failed to load users'); }
+    } catch { error('Failed to load users'); }
     finally { setLoading(false); }
-  };
+  }, [search, page, error]);
 
-  useEffect(() => { fetchUsers(); }, [search, page]);
+  useEffect(() => {
+    const timer = setTimeout(fetchUsers, 100);
+    return () => clearTimeout(timer);
+  }, [fetchUsers]);
 
   const handleUpdate = async (updates) => {
     setSaving(true);

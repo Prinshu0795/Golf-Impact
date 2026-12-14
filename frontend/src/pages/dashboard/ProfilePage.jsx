@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { userService } from '../../services';
 import api from '../../services/api';
-import { User, Mail, Phone, Lock, Save } from 'lucide-react';
+import { User, Lock, Save } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 
 export default function ProfilePage() {
@@ -14,15 +14,15 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
 
-  const { register, handleSubmit, formState: { errors }, reset } = useForm({ defaultValues: { full_name: user?.full_name, phone: user?.phone || '' } });
-  const { register: regPw, handleSubmit: handlePw, formState: { errors: pwErrors }, reset: resetPw, watch } = useForm();
+  const { register, handleSubmit, formState: { errors } } = useForm({ defaultValues: { full_name: user?.full_name, phone: user?.phone || '' } });
+  const { register: regPw, handleSubmit: handlePw, formState: { errors: pwErrors }, reset: resetPw, control } = useForm();
 
   const onProfileSave = async (data) => {
     setSaving(true);
     try {
       const formData = new FormData();
       if (data.full_name) formData.append('full_name', data.full_name);
-      if (data.phone) formData.append('phone', data.phone);
+      formData.append('phone', data.phone || '');
       const res = await userService.updateProfile(formData);
       updateUserData(res.user);
       success('Profile updated!');
@@ -40,7 +40,7 @@ export default function ProfilePage() {
     finally { setSavingPw(false); }
   };
 
-  const newPw = watch('new_password');
+  const newPw = useWatch({control, name:'new_password'});
 
   return (
     <div>
@@ -75,7 +75,7 @@ export default function ProfilePage() {
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Full Name</label>
               <input {...register('full_name', { required: true })} type="text" className="input-field" />
-              {errors.full_name && <p style={{ color: '#f87171', fontSize: '0.75rem', marginTop: '0.25rem' }}>Required</p>}
+              {errors.full_name && <p style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '0.25rem' }}>Required</p>}
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Phone</label>
@@ -105,18 +105,18 @@ export default function ProfilePage() {
           <div>
             <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Current Password</label>
             <input {...regPw('current_password', { required: 'Required' })} type="password" className="input-field" />
-            {pwErrors.current_password && <p style={{ color: '#f87171', fontSize: '0.75rem', marginTop: '0.25rem' }}>{pwErrors.current_password.message}</p>}
+            {pwErrors.current_password && <p style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '0.25rem' }}>{pwErrors.current_password.message}</p>}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>New Password</label>
               <input {...regPw('new_password', { required: 'Required', minLength: { value: 8, message: 'Min 8 chars' } })} type="password" className="input-field" />
-              {pwErrors.new_password && <p style={{ color: '#f87171', fontSize: '0.75rem', marginTop: '0.25rem' }}>{pwErrors.new_password.message}</p>}
+              {pwErrors.new_password && <p style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '0.25rem' }}>{pwErrors.new_password.message}</p>}
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Confirm Password</label>
               <input {...regPw('confirm_password', { required: 'Required', validate: v => v === newPw || 'Passwords do not match' })} type="password" className="input-field" />
-              {pwErrors.confirm_password && <p style={{ color: '#f87171', fontSize: '0.75rem', marginTop: '0.25rem' }}>{pwErrors.confirm_password.message}</p>}
+              {pwErrors.confirm_password && <p style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '0.25rem' }}>{pwErrors.confirm_password.message}</p>}
             </div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

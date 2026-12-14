@@ -279,3 +279,41 @@ CREATE TABLE IF NOT EXISTS payment_events (
 
 CREATE INDEX IF NOT EXISTS idx_payment_events_type ON payment_events(event_type);
 
+
+-- Support inbox.
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS metadata JSONB;
+-- Only the backend service role reads or modifies these messages.
+CREATE TABLE IF NOT EXISTS support_messages (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ
+);
+ALTER TABLE support_messages ENABLE ROW LEVEL SECURITY;
+
+-- Record a confirmed external payout and reserve the charity share atomically.
+CREATE OR REPLACE FUNCTION public.record_prize_payout(verification_id UUID)
+RETURNS JSONB LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
+DECLARE
+  prize winner_verifications%ROWTYPE;
+  golfer users%ROWTYPE;
+  share NUMERIC(12,2);
+BEGIN
+  SELECT * INTO prize FROM winner_verifications
+    WHERE id = verification_id AND status = 'approved' FOR UPDATE;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  SELECT * INTO golfer FROM users WHERE id = prize.user_id FOR SHARE;
+  IF golfer.charity_id IS NULL THEN RETURN jsonb_build_object('missing_charity', true); END IF;
+  share := round(prize.prize_amount * coalesce(golfer.donation_pct, 10) / 100, 2);
+  INSERT INTO charity_donations (draw_id, charity_id, user_id, amount, type, status)
+    VALUES (prize.draw_id, golfer.charity_id, golfer.id, share, 'prize_percentage', 'pending');
+  UPDATE winner_verifications SET status = 'paid', paid_at = now()
+    WHERE id = prize.id RETURNING * INTO prize;
+  RETURN jsonb_build_object('verification', to_jsonb(prize), 'donation', share);
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.record_prize_payout(UUID) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_prize_payout(UUID) TO service_role;

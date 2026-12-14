@@ -1,9 +1,3 @@
-# Draw Rules
+# Draw rules
 
-**How do I enter a draw?**
-Users can enter monthly draws by subscribing to the platform or through individual entries, provided they have submitted their golf scores according to the eligibility requirements.
-
-**How are winners selected?**
-Winners are selected through a secure and random draw process at the end of each designated period (e.g., monthly).
-
-*(TODO: Add exact eligibility rules and draw mechanics here)*
+An active subscription and saved scores are required. The latest five scores are eligible. Each distinct score can match once. In a three-, four- or five-number draw, match every drawn number to win that tier. Administrators can choose random or score-frequency-weighted draws. Winners submit scorecards for review from Rewards.

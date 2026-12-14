@@ -70,7 +70,7 @@ const getAllVerifications = async (req, res, next) => {
       .from('winner_verifications')
       .select(`
         id, prize_amount, proof_url, status, admin_notes, reviewed_at, paid_at, created_at,
-        users!winner_verifications_user_id_fkey (id, full_name, email),
+        users!winner_verifications_user_id_fkey (id, full_name, email, donation_pct, charity_id),
         draws (id, draw_type, draw_date)
       `, { count: 'exact' })
       .order('created_at', { ascending: false })
@@ -110,10 +110,11 @@ const reviewVerification = async (req, res, next) => {
         reviewed_at: new Date().toISOString(),
       })
       .eq('id', id)
+      .eq('status', 'pending')
       .select()
       .single();
 
-    if (error) throw error;
+    if (error || !updated) return res.status(409).json({message:'Only pending entries can be reviewed.'});
 
     res.json({ success: true, message: `Verification ${status}!`, verification: updated });
   } catch (err) {
@@ -126,19 +127,11 @@ const markPaid = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const { data: updated, error } = await supabase
-      .from('winner_verifications')
-      .update({ status: 'paid', paid_at: new Date().toISOString() })
-      .eq('id', id)
-      .eq('status', 'approved')
-      .select()
-      .single();
-
-    if (error || !updated) {
-      return res.status(400).json({ success: false, message: 'Only approved verifications can be marked as paid.' });
-    }
-
-    res.json({ success: true, message: 'Marked as paid!', verification: updated });
+    const {data, error} = await supabase.rpc('record_prize_payout', {verification_id:id});
+    if (error) throw error;
+    if (!data) return res.status(400).json({success:false, message:'Only approved prizes can be marked paid.'});
+    if (data.missing_charity) return res.status(409).json({success:false, message:'The winner must choose a charity first.'});
+    res.json({success:true, ...data, message:'Payout recorded. Charity transfer pending.'});
   } catch (err) {
     next(err);
   }

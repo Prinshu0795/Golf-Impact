@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SubscriptionProvider } from './context/SubscriptionContext';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import ToastContainer from './components/ui/ToastContainer';
-import FloatingThemeToggle from './components/FloatingThemeToggle';
 import { ProtectedRoute, AdminRoute, PublicRoute } from './components/RouteGuards';
 import Chatbot from './components/Chatbot';
 
@@ -15,29 +15,29 @@ import AdminLayout from './layouts/AdminLayout';
 
 // Public Pages
 import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/auth/LoginPage';
-import SignupPage from './pages/auth/SignupPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import ResetPasswordPage from './pages/auth/ResetPasswordPage';
-import CharityListPage from './pages/CharityListPage';
-import CharityProfilePage from './pages/CharityProfilePage';
-import SupportPage from './pages/SupportPage';
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const SignupPage = lazy(() => import('./pages/auth/SignupPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const CharityListPage = lazy(() => import('./pages/CharityListPage'));
+const CharityProfilePage = lazy(() => import('./pages/CharityProfilePage'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
 
 // Dashboard Pages
-import DashboardPage from './pages/dashboard/DashboardPage';
-import ScoresPage from './pages/dashboard/ScoresPage';
-import SubscriptionPage from './pages/dashboard/SubscriptionPage';
-import CharityPage from './pages/dashboard/CharityPage';
-import RewardsPage from './pages/dashboard/RewardsPage';
-import ProfilePage from './pages/dashboard/ProfilePage';
+const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage'));
+const ScoresPage = lazy(() => import('./pages/dashboard/ScoresPage'));
+const SubscriptionPage = lazy(() => import('./pages/dashboard/SubscriptionPage'));
+const CharityPage = lazy(() => import('./pages/dashboard/CharityPage'));
+const RewardsPage = lazy(() => import('./pages/dashboard/RewardsPage'));
+const ProfilePage = lazy(() => import('./pages/dashboard/ProfilePage'));
 
 // Admin Pages
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminDraw from './pages/admin/AdminDraw';
-import AdminCharities from './pages/admin/AdminCharities';
-import AdminWinners from './pages/admin/AdminWinners';
-import AdminSupport from './pages/admin/AdminSupport';
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminDraw = lazy(() => import('./pages/admin/AdminDraw'));
+const AdminCharities = lazy(() => import('./pages/admin/AdminCharities'));
+const AdminWinners = lazy(() => import('./pages/admin/AdminWinners'));
+const AdminSupport = lazy(() => import('./pages/admin/AdminSupport'));
 
 function App() {
   return (
@@ -47,8 +47,8 @@ function App() {
           <SubscriptionProvider>
             <ToastProvider>
               <ToastContainer />
-              <FloatingThemeToggle />
               <Chatbot />
+              <Suspense fallback={<div role="status" className="p-24 text-center">Loading…</div>}>
               <Routes>
                 {/* Public routes */}
                 <Route element={<MainLayout />}>
@@ -81,7 +81,9 @@ function App() {
                   <Route path="winners" element={<AdminWinners />} />
                   <Route path="support" element={<AdminSupport />} />
                 </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </ToastProvider>
           </SubscriptionProvider>
         </AuthProvider>

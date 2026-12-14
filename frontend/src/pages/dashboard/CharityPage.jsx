@@ -23,14 +23,14 @@ export default function CharityPage() {
         const current = (res.charities || []).find(c => c.id === user.charity_id);
         setSelectedCharity(current || null);
       }
-    }).finally(() => setLoading(false));
-  }, []);
+    }).catch(e => error(e.message)).finally(() => setLoading(false));
+  }, [user?.charity_id, error]);
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await charityService.selectCharity({ charity_id: selectedCharity?.id, donation_pct: donationPct });
-      updateUserData({ charity_id: selectedCharity?.id, donation_pct: donationPct });
+      await charityService.selectCharity({ charity_id: selectedCharity?.id, donation_pct: donationPct });
+      updateUserData({ charities: selectedCharity, charity_id: selectedCharity?.id, donation_pct: donationPct });
       success('Charity preference saved!');
     } catch (e) { error(e.message); }
     finally { setSaving(false); }
@@ -57,7 +57,7 @@ export default function CharityPage() {
               <p style={{ fontWeight: 700 }}>{selectedCharity.name}</p>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{selectedCharity.category} • Currently selected</p>
             </div>
-            <Link to={`/charities/${selectedCharity.id}`} style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '0.375rem', color: '#34d399', fontSize: '0.85rem', textDecoration: 'none' }}>
+            <Link to={`/charities/${selectedCharity.id}`} style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '0.375rem', color: 'var(--color-primary)', fontSize: '0.85rem', textDecoration: 'none' }}>
               View Profile <ExternalLink size={14} />
             </Link>
           </div>
@@ -68,15 +68,15 @@ export default function CharityPage() {
       <div style={{ padding: '1.5rem', background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--bg-border-light)', marginBottom: '2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
           <h3 style={{ fontWeight: 700 }}>Donation Percentage</h3>
-          <span style={{ fontWeight: 800, color: '#34d399', fontSize: '1.25rem', fontFamily: 'Outfit' }}>{donationPct}%</span>
+          <span style={{ fontWeight: 800, color: 'var(--color-primary)', fontSize: '1.25rem', fontFamily: 'inherit' }}>{donationPct}%</span>
         </div>
         <input type="range" min="10" max="100" step="5" value={donationPct} onChange={(e) => setDonationPct(parseInt(e.target.value))}
-          style={{ width: '100%', accentColor: '#10b981', cursor: 'pointer', marginBottom: '0.5rem' }} />
+          style={{ width: '100%', accentColor: 'var(--color-primary)', cursor: 'pointer', marginBottom: '0.5rem' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
           <span>10% (minimum)</span><span>100%</span>
         </div>
         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
-          From each winning, <strong style={{ color: '#34d399' }}>{donationPct}%</strong> will be donated to {selectedCharity?.name || 'your charity'}.
+          From each winning, <strong style={{ color: 'var(--color-primary)' }}>{donationPct}%</strong> will be donated to {selectedCharity?.name || 'your charity'}.
         </p>
       </div>
 
@@ -86,7 +86,7 @@ export default function CharityPage() {
         {charities.map((charity) => (
           <motion.div key={charity.id} whileHover={{ scale: 1.01 }}
             onClick={() => setSelectedCharity(charity)}
-            style={{ padding: '1.25rem', background: 'var(--bg-card)', borderRadius: '14px', cursor: 'pointer',
+            style={{ padding: '1.25rem', borderRadius: '14px', cursor: 'pointer',
               border: selectedCharity?.id === charity.id ? '1px solid rgba(16,185,129,0.4)' : '1px solid var(--bg-border-light)',
               background: selectedCharity?.id === charity.id ? 'rgba(16,185,129,0.04)' : 'var(--bg-card)',
               transition: 'all 0.2s' }}>

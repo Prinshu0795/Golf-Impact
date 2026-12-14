@@ -9,39 +9,25 @@ A premium full-stack web application where golfers track their scores, participa
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- Node.js 18+
-- Supabase account
-- Stripe account
+Use Node.js 22.12 or newer. From the project root, run `npm ci --prefix backend` and `npm ci --prefix frontend`. Copy each .env.example to .env only if the destination is missing. Set a unique JWT_SECRET in backend/.env.
 
-### 1. Clone & Setup
+Run `npm --prefix backend start` and `npm --prefix frontend run dev` in separate terminals. Open http://localhost:5173. Development defaults to a single-process JSON database in backend/data. LOCAL_DB_DIR overrides its location. Existing records are preserved.
 
-```bash
-# Backend
-cd backend
-cp .env.example .env
-# Fill in your credentials in .env
-npm install
-npm run dev
+### Deployment
 
-# Frontend (new terminal)
-cd frontend
-cp .env.example .env
-# Fill in your credentials in .env
-npm install
-npm run dev
-```
+Production requires SUPABASE_URL and SUPABASE_SERVICE_KEY. To use Supabase in development, set USE_LOCAL_DB=false. For a fresh Supabase project use backend/src/config/schema.sql. For an existing project with the Razorpay schema, apply the section starting at “Support inbox” through the end of that file, including the payout function. The earlier seed and trigger statements are for fresh installs.
 
+Set FRONTEND_URL and VITE_API_URL for the deployed hosts. Configure Razorpay keys and webhook secret for checkout, SMTP credentials for email, and GEMINI_API_KEY for AI chat. Uploaded proofs and avatars use local storage, which is temporary in a serverless deployment.
 
+### Checks
 
-
-
+Run `npm --prefix backend test` for isolated HTTP integration tests with synthetic payment data. Run `npm --prefix frontend run lint` and `npm --prefix frontend run build` for the client. The optional `python ui-check.py` smoke test uses Python Playwright and Chrome, starts temporary servers on ports 5081 and 5274, and uses its own data directory.
 
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18 + Vite + Tailwind CSS |
+| Frontend | React 19 + Vite + Tailwind CSS |
 | State | Context API (Auth, Subscription, Toast) |
 | Forms | React Hook Form |
 | Animations | Framer Motion |
@@ -50,7 +36,7 @@ npm run dev
 | Backend | Node.js + Express |
 | Auth | JWT + bcryptjs + httpOnly cookies |
 | Database | Supabase (PostgreSQL) |
-| Payments | Stripe Subscriptions |
+| Payments | Razorpay Subscriptions |
 | File Upload | Multer |
 | Deployment | Vercel (Frontend + Backend) |
 
@@ -60,20 +46,16 @@ npm run dev
 
 ### Base URL
 ```
-https://golf-impact-idxt.vercel.app/
+http://localhost:5000/api
 
 ```
-
-
-
-
 
 ## 🗄️ Database Schema
 
 ```
 users               - User accounts (role: user|admin)
 scores              - Golf scores (max 5 per user, range 1-45)
-subscriptions       - Stripe subscriptions
+subscriptions       - Razorpay subscriptions
 draws               - Monthly draw records
 draw_entries        - User entries per draw
 charities           - Charity organizations
@@ -105,13 +87,13 @@ winner_verifications - Winner proof & review
 - **3 Match** → 25% prize pool
 - **Random mode**: pure random numbers
 - **Algorithmic mode**: weighted by score frequency
-- Jackpot rollover when no winner
+- Active monthly INR amounts plus one-twelfth of active annual amounts fund the tiers. Amounts are calculated when the draw runs. An admin can add a rollover to a tier.
 
 ### 💚 Charity System
 - Select charity at signup
 - Minimum 10% donation from winnings
 - Adjustable up to 100%
-- Independent donations supported
+- Marking a prize paid records the charity share as pending. Player payouts and charity transfers happen externally.
 
 ### 🏆 Winner Verification
 - Upload proof (image/PDF)
@@ -127,19 +109,13 @@ winner_verifications - Winner proof & review
 
 ---
 
-
-
-
-
-
-
 ## 📁 Project Structure
 
 ```
 Golf Impact/
 ├── backend/
 │   ├── src/
-│   │   ├── config/        # Supabase, Stripe, JWT, schema.sql
+│   │   ├── config/        # Supabase, Razorpay, JWT, schema.sql
 │   │   ├── controllers/   # auth, score, subscription, draw, charity, winner, admin, payment
 │   │   ├── middleware/    # auth, adminAuth, errorHandler, upload
 │   │   ├── routes/        # All route files

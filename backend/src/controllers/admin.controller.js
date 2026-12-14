@@ -1,5 +1,4 @@
 const supabase = require('../config/supabase');
-const bcrypt = require('bcryptjs');
 
 // GET /api/admin/stats - Dashboard analytics
 const getStats = async (req, res, next) => {
@@ -120,8 +119,8 @@ const adminUpdateScore = async (req, res, next) => {
 
     const updates = {};
     if (score !== undefined) {
-      const s = parseInt(score);
-      if (s < 1 || s > 45) {
+      const s = Number(score);
+      if (!Number.isInteger(s) || !['string','number'].includes(typeof score) || s < 1 || s > 45) {
         return res.status(400).json({ success: false, message: 'Score must be between 1 and 45.' });
       }
       updates.score = s;

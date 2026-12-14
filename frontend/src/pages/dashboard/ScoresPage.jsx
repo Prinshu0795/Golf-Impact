@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { useToast } from '../../context/ToastContext';
 import { scoreService } from '../../services';
-import { Plus, Edit2, Trash2, Calendar, AlertCircle, X, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, Calendar, AlertCircle, Check } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 import Modal from '../../components/ui/Modal';
 
@@ -21,13 +21,13 @@ function ScoreForm({ onSubmit, defaultValues, loading }) {
           max: { value: 45, message: 'Maximum score is 45' },
           valueAsNumber: true,
         })} type="number" min="1" max="45" className="input-field" placeholder="e.g. 28" />
-        {errors.score && <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.score.message}</p>}
+        {errors.score && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.score.message}</p>}
       </div>
       <div>
         <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Date</label>
         <input {...register('score_date', { required: 'Date is required' })}
           type="date" className="input-field" max={new Date().toISOString().split('T')[0]} />
-        {errors.score_date && <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.score_date.message}</p>}
+        {errors.score_date && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.375rem' }}>{errors.score_date.message}</p>}
       </div>
       <div>
         <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Notes (optional)</label>
@@ -51,18 +51,21 @@ export default function ScoresPage() {
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const { success, error } = useToast();
 
-  const fetchScores = async () => {
+  const fetchScores = useCallback(async () => {
     try {
       const res = await scoreService.getScores();
       setScores(res.scores || []);
-    } catch (e) {
+    } catch {
       error('Failed to load scores');
     } finally {
       setLoading(false);
     }
-  };
+  }, [error]);
 
-  useEffect(() => { fetchScores(); }, []);
+  useEffect(() => {
+    const timer = setTimeout(fetchScores, 100);
+    return () => clearTimeout(timer);
+  }, [fetchScores]);
 
   const handleAdd = async (data) => {
     setSaving(true);
@@ -135,7 +138,7 @@ export default function ScoresPage() {
                 transition={{ delay: i * 0.05 }}
                 style={{ background: 'var(--bg-card)', border: '1px solid var(--bg-border-light)', borderRadius: '14px', padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
                 {/* Score number */}
-                <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2))', border: '1px solid rgba(99,102,241,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '1.25rem', color: 'var(--color-primary-light)', fontFamily: 'Outfit', flexShrink: 0 }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2))', border: '1px solid rgba(99,102,241,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '1.25rem', color: 'var(--color-primary-light)', fontFamily: 'inherit', flexShrink: 0 }}>
                   {score.score}
                 </div>
 
@@ -151,10 +154,10 @@ export default function ScoresPage() {
                 {i === scores.length - 1 && scores.length === MAX && <span className="badge badge-muted">Oldest</span>}
 
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button onClick={() => setEditScore(score)} style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', cursor: 'pointer', color: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button aria-label="Edit score" onClick={() => setEditScore(score)} style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', cursor: 'pointer', color: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Edit2 size={15} />
                   </button>
-                  <button onClick={() => setDeleteConfirm(score)} style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', cursor: 'pointer', color: '#f87171', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button aria-label="Delete score" onClick={() => setDeleteConfirm(score)} style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', cursor: 'pointer', color: 'var(--danger)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Trash2 size={15} />
                   </button>
                 </div>

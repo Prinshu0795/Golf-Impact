@@ -1,10 +1,12 @@
+import ThemeToggle from '../components/FloatingThemeToggle'
+import BrandLogo from '../components/BrandLogo'
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard, Trophy, Heart, CreditCard, Award, User,
-  LogOut, Target, Menu, X, ChevronRight
+  LogOut, Menu, ChevronRight
 } from 'lucide-react';
 
 const navItems = [
@@ -23,11 +25,11 @@ export default function DashboardLayout() {
 
   const handleLogout = async () => { await logout(); navigate('/'); };
 
-  const SidebarContent = () => (
+  const sidebarContent = (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1.5rem 1rem' }}>
       {/* Logo */}
       <Link to="/" style={{ display: 'flex', alignItems: 'center', marginBottom: '2rem', textDecoration: 'none' }}>
-        <img src="/logo.png" alt="GolfImpact" style={{ width: '130px', height: 'auto', maxWidth: '100%' }} />
+        <BrandLogo/>
       </Link>
 
       {/* User Card */}
@@ -37,8 +39,8 @@ export default function DashboardLayout() {
             {user?.full_name?.[0] || 'U'}
           </div>
           <div style={{ overflow: 'hidden' }}>
-            <p style={{ fontWeight: 600, fontSize: '0.875rem', color: '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.full_name}</p>
-            <p style={{ fontSize: '0.75rem', color: '#64748b' }}>{user?.role === 'admin' ? '👑 Admin' : '⛳ Player'}</p>
+            <p style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.full_name}</p>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{user?.role === 'admin' ? '👑 Admin' : '⛳ Player'}</p>
           </div>
         </div>
       </div>
@@ -69,6 +71,7 @@ export default function DashboardLayout() {
       </nav>
 
       {/* Logout */}
+      <ThemeToggle/>
       <button onClick={handleLogout} className="sidebar-link" style={{ marginTop: '1rem', border: 'none', background: 'none', cursor: 'pointer', width: '100%', color: '#ef4444' }}>
         <LogOut size={18} />
         <span>Sign Out</span>
@@ -80,7 +83,7 @@ export default function DashboardLayout() {
     <div style={{ display: 'flex', minHeight: '100vh', background: 'transparent' }}>
       {/* Desktop Sidebar */}
       <aside style={{ width: '260px', background: 'var(--bg-surface)', borderRight: '1px solid rgba(255,255,255,0.05)', flexShrink: 0, position: 'sticky', top: 0, height: '100vh', overflowY: 'auto' }} className="desktop-sidebar">
-        <SidebarContent />
+        {sidebarContent}
       </aside>
 
       {/* Mobile sidebar overlay */}
@@ -96,7 +99,7 @@ export default function DashboardLayout() {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: '260px', background: 'var(--bg-surface)', zIndex: 201, overflowY: 'auto' }}
             >
-              <SidebarContent />
+              {sidebarContent}
             </motion.aside>
           </>
         )}
@@ -106,10 +109,10 @@ export default function DashboardLayout() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Mobile topbar */}
         <div style={{ display: 'none', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.5rem', background: 'var(--bg-surface)', borderBottom: '1px solid var(--bg-border-light)' }} className="mobile-topbar">
-          <button onClick={() => setSidebarOpen(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)' }}>
+          <button aria-label="Open navigation" onClick={() => setSidebarOpen(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)' }}>
             <Menu size={24} />
           </button>
-          <img src="/logo.png" alt="GolfImpact" style={{ width: '120px', height: 'auto' }} />
+          <BrandLogo/>
           <div style={{ width: '24px' }} />
         </div>
 

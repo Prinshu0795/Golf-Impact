@@ -4,10 +4,7 @@ import { authService } from '../services';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem('gi_user');
-    return stored ? JSON.parse(stored) : null;
-  });
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [initialized, setInitialized] = useState(false);
 
@@ -56,7 +53,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(async () => {
-    try { await authService.logout(); } catch {}
+    try { await authService.logout(); } catch { /* Clear the local session even when offline. */ }
     clearUser();
   }, []);
 

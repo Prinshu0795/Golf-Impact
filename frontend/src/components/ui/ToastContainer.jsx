@@ -27,7 +27,7 @@ export default function ToastContainer() {
           const c = colors[toast.type] || colors.info;
           return (
             <motion.div
-              key={toast.id}
+              role="status" key={toast.id}
               initial={{ opacity: 0, x: 60, scale: 0.9 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 60, scale: 0.9 }}
@@ -35,7 +35,7 @@ export default function ToastContainer() {
               style={{
                 display: 'flex', alignItems: 'flex-start', gap: '0.75rem',
                 padding: '1rem 1.25rem',
-                background: c.bg,
+                background: 'var(--bg-surface)',
                 border: `1px solid ${c.border}`,
                 borderRadius: '12px',
                 backdropFilter: 'blur(12px)',
@@ -43,8 +43,8 @@ export default function ToastContainer() {
               }}
             >
               <Icon size={20} color={c.icon} style={{ flexShrink: 0, marginTop: '1px' }} />
-              <span style={{ flex: 1, color: c.text, fontSize: '0.9rem', fontWeight: 500 }}>{toast.message}</span>
-              <button onClick={() => remove(toast.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.icon, opacity: 0.7, padding: 0 }}>
+              <span style={{ flex: 1, color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: 500 }}>{toast.message}</span>
+              <button aria-label="Dismiss" onClick={() => remove(toast.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.icon, opacity: 0.7, padding: 0 }}>
                 <X size={16} />
               </button>
             </motion.div>

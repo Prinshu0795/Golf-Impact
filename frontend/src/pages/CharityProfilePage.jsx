@@ -13,6 +13,7 @@ export default function CharityProfilePage() {
   useEffect(() => {
     charityService.getCharityById(id)
       .then((res) => setCharity(res.charity))
+      .catch(() => setCharity(null))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -22,7 +23,7 @@ export default function CharityProfilePage() {
   return (
     <div style={{ paddingTop: '80px', minHeight: '100vh' }}>
       {/* Banner */}
-      <div style={{ height: '280px', background: 'linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(99,102,241,0.15) 100%)', display: 'flex', alignItems: 'flex-end', padding: '2rem 1.5rem', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ minHeight: '280px', background: 'linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(99,102,241,0.15) 100%)', display: 'flex', alignItems: 'flex-end', padding: '2rem 1.5rem', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 30% 50%, rgba(16,185,129,0.12) 0%, transparent 60%)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: '1000px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1 }}>
           <Link to="/charities" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-secondary)', fontSize: '0.875rem', textDecoration: 'none', marginBottom: '1.5rem' }}>
@@ -36,7 +37,7 @@ export default function CharityProfilePage() {
               <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 800, marginBottom: '0.25rem' }}>{charity.name}</h1>
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', background: 'var(--bg-border-light)', padding: '0.2rem 0.625rem', borderRadius: '6px' }}>{charity.category}</span>
-                {charity.is_featured && <span style={{ fontSize: '0.8rem', color: '#fbbf24', background: 'rgba(245,158,11,0.1)', padding: '0.2rem 0.625rem', borderRadius: '6px' }}>⭐ Featured</span>}
+                {charity.is_featured && <span style={{ fontSize: '0.8rem', color: 'var(--amber)', background: 'rgba(245,158,11,0.1)', padding: '0.2rem 0.625rem', borderRadius: '6px' }}>⭐ Featured</span>}
               </div>
             </div>
           </div>
@@ -81,7 +82,7 @@ export default function CharityProfilePage() {
               <h3 style={{ fontWeight: 700, marginBottom: '1.25rem', fontSize: '1rem' }}>Impact Stats</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#34d399', fontFamily: 'Outfit' }}>${parseFloat(charity.total_raised || 0).toLocaleString()}</div>
+                  <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--color-primary)', fontFamily: 'inherit' }}>₹{parseFloat(charity.total_raised || 0).toLocaleString()}</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Total raised via Golf Impact</div>
                 </div>
                 <div>

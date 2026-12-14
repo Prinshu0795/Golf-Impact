@@ -4,7 +4,7 @@ const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('gi_theme') || 'dark';
+    return localStorage.getItem('gi_theme') || 'light';
   });
 
   // Apply theme to <html> data-theme attribute and body class
