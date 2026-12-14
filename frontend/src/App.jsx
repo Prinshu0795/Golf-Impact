@@ -1,3 +1,5 @@
+import { useMotionPreference } from './components/useMotionPreference'
+import { MotionConfig } from 'framer-motion';
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
@@ -40,8 +42,10 @@ const AdminWinners = lazy(() => import('./pages/admin/AdminWinners'));
 const AdminSupport = lazy(() => import('./pages/admin/AdminSupport'));
 
 function App() {
+  const reduced = useMotionPreference()
   return (
     <BrowserRouter>
+      <MotionConfig reducedMotion={reduced?'always':'never'}>
       <ThemeProvider>
         <AuthProvider>
           <SubscriptionProvider>
@@ -88,6 +92,7 @@ function App() {
           </SubscriptionProvider>
         </AuthProvider>
       </ThemeProvider>
+      </MotionConfig>
     </BrowserRouter>
   );
 }

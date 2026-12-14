@@ -22,7 +22,7 @@ export default function AdminLayout() {
   const handleLogout = async () => { await logout(); navigate('/'); };
 
   const sidebarContent = (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1.5rem 1rem' }}>
+    <div className="club-sidebar" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1.5rem 1rem' }}>
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ marginBottom: '0.5rem' }}>
           <BrandLogo/>
@@ -99,7 +99,7 @@ export default function AdminLayout() {
           <div style={{ width: '24px' }} />
         </div>
 
-        <main style={{ flex: 1, padding: '1.5rem', overflowY: 'auto' }} className="md:p-8">
+        <main data-workspace="AdminLayout" style={{ flex: 1, padding: '1.5rem', overflowY: 'auto' }} className="md:p-8">
           <Outlet />
         </main>
       </div>

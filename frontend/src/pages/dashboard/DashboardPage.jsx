@@ -1,10 +1,11 @@
+import ScoreChart from '../../components/ScoreChart'
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { scoreService, winnerService } from '../../services';
-import { CreditCard, Trophy, Award, Heart, ChevronRight, TrendingUp, AlertCircle } from 'lucide-react';
+import { CreditCard, Trophy, Award, Heart, ChevronRight, AlertCircle } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } };
@@ -96,19 +97,7 @@ export default function DashboardPage() {
           {scores.length === 0 ? (
             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', textAlign: 'center', padding: '1.5rem 0' }}>No scores yet. <Link to="/dashboard/scores" style={{ color: 'var(--color-primary-light)' }}>Add your first score →</Link></p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {scores.slice(0, 5).map((score) => (
-                <div key={score.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.625rem 0', borderBottom: '1px solid var(--bg-border-light)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(34,197,94,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.875rem', color: 'var(--color-primary)' }}>
-                      {score.score}
-                    </div>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{new Date(score.score_date).toLocaleDateString()}</span>
-                  </div>
-                  <TrendingUp size={14} color="#34d399" />
-                </div>
-              ))}
-            </div>
+            <ScoreChart scores={scores}/>
           )}
         </motion.div>
 
@@ -120,7 +109,7 @@ export default function DashboardPage() {
             <Link to="/dashboard/rewards" style={{ fontSize: '0.8rem', color: 'var(--color-primary-light)', textDecoration: 'none' }}>View all →</Link>
           </div>
           {winnings.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', textAlign: 'center', padding: '1.5rem 0' }}>No winnings yet. Keep playing — your draw entry is auto-generated!</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', textAlign: 'center', padding: '1.5rem 0' }}>Your prizes will appear here after a winning draw.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {winnings.slice(0, 4).map((w) => (

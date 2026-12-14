@@ -40,7 +40,7 @@ export default function SupportPage() {
   return (
     <div style={{ paddingTop: '72px', minHeight: '100vh', background: 'var(--bg-base)' }}>
       {/* ── Hero ── */}
-      <section style={{
+      <section className="help-hero" style={{
         padding: '5rem 1.5rem 4rem',
         textAlign: 'center',
         background: 'var(--gradient-hero)',

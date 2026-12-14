@@ -23,7 +23,7 @@ export default function CharityProfilePage() {
   return (
     <div style={{ paddingTop: '80px', minHeight: '100vh' }}>
       {/* Banner */}
-      <div style={{ minHeight: '280px', background: 'linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(99,102,241,0.15) 100%)', display: 'flex', alignItems: 'flex-end', padding: '2rem 1.5rem', position: 'relative', overflow: 'hidden' }}>
+      <div className="partner-cover" style={{ minHeight: '280px', background: 'linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(99,102,241,0.15) 100%)', display: 'flex', alignItems: 'flex-end', padding: '2rem 1.5rem', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 30% 50%, rgba(16,185,129,0.12) 0%, transparent 60%)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: '1000px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1 }}>
           <Link to="/charities" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-secondary)', fontSize: '0.875rem', textDecoration: 'none', marginBottom: '1.5rem' }}>
@@ -31,7 +31,7 @@ export default function CharityProfilePage() {
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
             <div style={{ width: '72px', height: '72px', borderRadius: '18px', background: 'rgba(16,185,129,0.2)', border: '2px solid rgba(16,185,129,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem' }}>
-              💚
+              <Heart size={32}/>
             </div>
             <div>
               <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 800, marginBottom: '0.25rem' }}>{charity.name}</h1>

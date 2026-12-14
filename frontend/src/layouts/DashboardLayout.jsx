@@ -26,7 +26,7 @@ export default function DashboardLayout() {
   const handleLogout = async () => { await logout(); navigate('/'); };
 
   const sidebarContent = (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1.5rem 1rem' }}>
+    <div className="club-sidebar" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1.5rem 1rem' }}>
       {/* Logo */}
       <Link to="/" style={{ display: 'flex', alignItems: 'center', marginBottom: '2rem', textDecoration: 'none' }}>
         <BrandLogo/>
@@ -116,7 +116,7 @@ export default function DashboardLayout() {
           <div style={{ width: '24px' }} />
         </div>
 
-        <main style={{ flex: 1, padding: '2rem 1.5rem', overflowY: 'auto' }}>
+        <main data-workspace="DashboardLayout" style={{ flex: 1, padding: '2rem 1.5rem', overflowY: 'auto' }}>
           <Outlet />
         </main>
       </div>

@@ -70,7 +70,7 @@ export default function CharityPage() {
           <h3 style={{ fontWeight: 700 }}>Donation Percentage</h3>
           <span style={{ fontWeight: 800, color: 'var(--color-primary)', fontSize: '1.25rem', fontFamily: 'inherit' }}>{donationPct}%</span>
         </div>
-        <input type="range" min="10" max="100" step="5" value={donationPct} onChange={(e) => setDonationPct(parseInt(e.target.value))}
+        <input aria-label="Donation percentage" type="range" min="10" max="100" step="5" value={donationPct} onChange={(e) => setDonationPct(parseInt(e.target.value))}
           style={{ width: '100%', accentColor: 'var(--color-primary)', cursor: 'pointer', marginBottom: '0.5rem' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
           <span>10% (minimum)</span><span>100%</span>
@@ -78,6 +78,11 @@ export default function CharityPage() {
         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
           From each winning, <strong style={{ color: 'var(--color-primary)' }}>{donationPct}%</strong> will be donated to {selectedCharity?.name || 'your charity'}.
         </p>
+        <div className="donation-example">
+          <div><span>Example prize</span><strong>₹1,000</strong></div>
+          <div className="allocation"><i style={{width:donationPct+'%'}}/></div>
+          <div><span>Charity · ₹{donationPct*10}</span><span>You · ₹{1000-donationPct*10}</span></div>
+        </div>
       </div>
 
       {/* Charity list */}
@@ -85,6 +90,13 @@ export default function CharityPage() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
         {charities.map((charity) => (
           <motion.div key={charity.id} whileHover={{ scale: 1.01 }}
+            role="button" tabIndex={0} aria-pressed={selectedCharity?.id===charity.id}
+            onKeyDown={event => {
+              if (event.key==='Enter' || event.key===' ') {
+                event.preventDefault()
+                setSelectedCharity(charity)
+              }
+            }}
             onClick={() => setSelectedCharity(charity)}
             style={{ padding: '1.25rem', borderRadius: '14px', cursor: 'pointer',
               border: selectedCharity?.id === charity.id ? '1px solid rgba(16,185,129,0.4)' : '1px solid var(--bg-border-light)',

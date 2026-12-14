@@ -10,12 +10,19 @@ const links = [['Home','/'], ['How it works','/#how'], ['Charities','/charities'
 export default function Navbar() {
   const { isAuthenticated } = useAuth()
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const { pathname, hash, key } = useLocation()
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24)
+    update()
+    window.addEventListener('scroll', update, {passive:true})
+    return () => window.removeEventListener('scroll', update)
+  }, [])
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
     else window.scrollTo(0,0)
   }, [key,hash])
-  return <header className="mast" onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
+  return <header className={pathname === '/' && !scrolled && !open ? 'mast clear' : 'mast'} onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
     <div className="wrap bar" onClick={e => e.target.closest('a') && setOpen(false)}>
       <Link to="/"><BrandLogo/></Link>
       <nav className={open ? 'expanded' : ''}>

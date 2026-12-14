@@ -1,3 +1,4 @@
+import ScoreChart from '../../components/ScoreChart'
 import { useCallback, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
@@ -112,6 +113,7 @@ export default function ScoresPage() {
         </button>
       </div>
 
+      {scores.length > 0 && <div className="card chart-panel"><ScoreChart scores={scores}/></div>}
       {/* Rules info */}
       <div style={{ padding: '0.875rem 1rem', background: 'rgba(99,102,241,0.06)', borderRadius: '12px', border: '1px solid rgba(99,102,241,0.15)', marginBottom: '1.5rem', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
         <AlertCircle size={16} color="#818cf8" style={{ marginTop: '2px', flexShrink: 0 }} />

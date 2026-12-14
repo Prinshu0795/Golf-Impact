@@ -114,8 +114,8 @@ export default function AdminDraw() {
                 <div>
                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.375rem' }}>Winning Numbers</p>
                   <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    {simResult.winning_numbers?.map((n) => (
-                      <span key={n} style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(99,102,241,0.3), rgba(139,92,246,0.3))', border: '1px solid rgba(99,102,241,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'var(--color-primary-light)', fontFamily: 'inherit' }}>
+                    {simResult.winning_numbers?.map((n,i) => (
+                      <span key={n} className="draw-number" style={{animationDelay:i*85+"ms"}}>
                         {n}
                       </span>
                     ))}
@@ -139,8 +139,8 @@ export default function AdminDraw() {
               <h3 style={{ fontWeight: 700, marginBottom: '0.5rem', color: 'var(--color-primary)' }}>Draw saved · ₹{runResult.prize_pool}</h3>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>Draw #{runResult.id?.slice(0, 8)} has been created with status: <strong style={{ color: 'var(--amber)' }}>{runResult.status}</strong></p>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-                {runResult.winning_numbers?.map((n) => (
-                  <span key={n} style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'var(--color-primary)', fontFamily: 'inherit' }}>
+                {runResult.winning_numbers?.map((n,i) => (
+                  <span key={n} className="draw-number" style={{animationDelay:i*85+"ms"}}>
                     {n}
                   </span>
                 ))}
