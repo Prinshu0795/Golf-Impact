@@ -63,6 +63,23 @@ test('account creation, login, access control and empty subscription', async () 
   assert.equal((await request('/subscriptions/status', token)).subscription, null);
 });
 
+test('Indian directory has distinct profiles with official websites and no demo totals', async () => {
+  const {charities} = await request('/charities');
+  const listings = require('../src/config/charities.json');
+  assert.ok(listings.length >= 10);
+  assert.equal(new Set(listings.map(c=>c.website)).size,listings.length);
+  assert.equal(charities.length,listings.length);
+  for (const listing of listings) {
+    const {charity} = await request('/charities/'+listing.id);
+    assert.equal(charity.name,listing.name);
+    assert.equal(charity.website,listing.website);
+    assert.equal(new URL(charity.website).protocol,'https:');
+    assert.equal(Number(charity.total_raised),0);
+  }
+  const {charities:matches} = await request('/charities?search=Akshaya');
+  assert.equal(matches.length,1);
+});
+
 test('category search, charity selection and profile', async () => {
   const {categories} = await request('/charities/categories');
   assert.ok(categories.length);
@@ -141,6 +158,10 @@ test('approved payout creates exactly one pending donation', async () => {
   const path = '/winners/' + prize.id;
   await request(path+'/mark-paid',admin,{},400,'PUT');
   await request(path+'/review',admin,{status:'approved'},200,'PUT');
+  await db.from('charities').update({is_active:false}).eq('id',user.charity_id);
+  await request('/charities/select',player,{charity_id:user.charity_id},404,'PUT');
+  await request(path+'/mark-paid',admin,{},409,'PUT');
+  await db.from('charities').update({is_active:true}).eq('id',user.charity_id);
   const result = await request(path+'/mark-paid',admin,{},200,'PUT');
   assert.equal(result.donation,150);
   await request(path+'/mark-paid',admin,{},400,'PUT');

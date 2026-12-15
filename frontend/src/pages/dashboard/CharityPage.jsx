@@ -45,6 +45,12 @@ export default function CharityPage() {
         <p style={{ color: 'var(--text-muted)' }}>Select the charity to receive your donation from winnings</p>
       </div>
 
+      {user?.charity_id && charities.length > 0 && !charities.some(c => c.id === user.charity_id) && (
+        <p role="status" style={{marginBottom:'1.5rem',color:'var(--text-secondary)'}}>
+          Your previous charity is no longer listed. Choose a new charity below and save your preferences.
+        </p>
+      )}
+
       {/* Current selection */}
       {selectedCharity && (
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}

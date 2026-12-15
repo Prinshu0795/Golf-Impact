@@ -16,7 +16,7 @@ const benefits = [
 const questions = [
   ['Which scores count?', 'Enter one Stableford score per playing date, from 1 to 45. Your five most recent rounds provide your draw numbers.'],
   ['How are prizes shared?', 'Monthly plans and one-twelfth of each yearly plan fund the draw. The five-match tier gets 40% of the pool, four matches get 35%, and three get 25%. Winners in the same tier split its share.'],
-  ['Can I change my charity?', 'Yes. Open Charity in your dashboard to choose a partner and set your donation between 10% and 100%.'],
+  ['Can I change my charity?', 'Yes. Open Charity in your dashboard to choose a charity and set your donation between 10% and 100%.'],
   ['What happens if I win?', 'Open Rewards in your dashboard to check your results and upload your scorecard for review.']
 ]
 
@@ -90,7 +90,7 @@ export default function LandingPage() {
         <DrawExample/>
       </motion.section>
       <motion.section initial={{opacity:0,y:24}} whileInView={{opacity:1,y:0}} viewport={{once:true}} id="causes">
-        <div><div className="eyebrow">Partner charities</div><h2>Choose your cause</h2><Link className="pill" to="/charities">Explore charities <ArrowRight size={17}/></Link></div>
+        <div><div className="eyebrow">Charities in India</div><h2>Choose your cause</h2><Link className="pill" to="/charities">Explore charities <ArrowRight size={17}/></Link></div>
         <div>{partners.map(c=><Link className="partner" key={c.id} to={'/charities/'+c.id}>{c.name}<ArrowRight size={18}/></Link>)}</div>
       </motion.section>
       <motion.section initial={{opacity:0,y:24}} whileInView={{opacity:1,y:0}} viewport={{once:true}} id="pricing">

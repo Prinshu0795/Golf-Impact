@@ -43,6 +43,11 @@ const signup = async (req, res, next) => {
     if (await registered(email)) {
       return res.status(409).json({message:'An account already exists. Please sign in.'});
     }
+    if (charity_id) {
+      const {data: charity, error} = await supabase.from('charities').select('id')
+        .eq('id',charity_id).eq('is_active',true).limit(1);
+      if (error || !charity.length) return res.status(400).json({message:'Please select an available charity.'});
+    }
     if (typeof code !== 'string' || !/^[0-9]{6}$/.test(code) || !await challenge(email,code,'verify')) {
       return res.status(400).json({message:'Invalid or expired verification code. Check your email or request a new code.'});
     }

@@ -45,7 +45,7 @@ export default function CharityListPage() {
   return <div className="directory">
     <header className="directory-cover">
       <div className="wrap">
-        <div className="eyebrow">Partner charities</div>
+        <div className="eyebrow">Charities in India</div>
         <h1>Choose your cause.</h1>
         <p>Choose where at least 10% of your winnings will go.</p>
         <label className="search-box">

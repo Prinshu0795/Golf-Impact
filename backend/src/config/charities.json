@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f000",
+    "name": "The Akshaya Patra Foundation",
+    "category": "Food Security",
+    "short_description": "Provides cooked meals for children in Indian schools.",
+    "description": "The Akshaya Patra Foundation runs school kitchens and delivers midday meals through the PM POSHAN programme. Its work helps children attend school and learn without going hungry.",
+    "website": "https://www.akshayapatra.org/",
+    "is_featured": true
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f001",
+    "name": "CRY – Child Rights and You",
+    "category": "Child Rights",
+    "short_description": "Helps children stay in school and grow up safe and healthy.",
+    "description": "CRY works with local organisations across India on child nutrition, education and protection. Its projects address barriers such as child labour and early marriage.",
+    "website": "https://www.cry.org/",
+    "is_featured": true
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f002",
+    "name": "Wildlife Trust of India",
+    "category": "Environment",
+    "short_description": "Protects wildlife and helps communities live alongside wild animals.",
+    "description": "Wildlife Trust of India works with forest departments and local communities to protect threatened species. Its projects include elephant conservation in Meghalaya and marine wildlife protection along the Indian coast.",
+    "website": "https://www.wti.org.in/",
+    "is_featured": true
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f003",
+    "name": "Goonj",
+    "category": "Community Development",
+    "short_description": "Connects surplus clothing and supplies with village-led projects.",
+    "description": "Goonj collects and sorts reusable materials from cities across India. Rural communities identify local priorities, such as repairing roads or restoring ponds, and receive essential supplies in recognition of their work.",
+    "website": "https://goonj.org/",
+    "is_featured": false
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f004",
+    "name": "HelpAge India",
+    "category": "Elder Care",
+    "short_description": "Brings healthcare and practical support to older people.",
+    "description": "HelpAge India provides older adults with access to primary healthcare, including mobile services. It also supports livelihoods and helps older people understand and exercise their rights.",
+    "website": "https://www.helpageindia.org/",
+    "is_featured": false
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f005",
+    "name": "Pratham Education Foundation",
+    "category": "Education",
+    "short_description": "Helps children build reading and maths skills.",
+    "description": "Pratham works with families, schools and governments in India. Its Teaching at the Right Level approach groups children by their current skills so they can practise reading and arithmetic at a suitable pace.",
+    "website": "https://www.pratham.org/",
+    "is_featured": false
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f006",
+    "name": "Smile Foundation",
+    "category": "Education",
+    "short_description": "Supports school education for children from underserved communities.",
+    "description": "Smile Foundation works with schools and communities across India to help children access education. Its programmes include learning support and scholarships for students continuing their studies.",
+    "website": "https://www.smilefoundationindia.org/",
+    "is_featured": false
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f007",
+    "name": "Educate Girls",
+    "category": "Education",
+    "short_description": "Helps girls who are out of school return to the classroom.",
+    "description": "Educate Girls works with volunteers, families and government schools in rural India to identify girls who are missing out on education. It supports enrolment and helps children strengthen basic learning skills.",
+    "website": "https://www.educategirls.ngo/",
+    "is_featured": false
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f008",
+    "name": "Magic Bus India Foundation",
+    "category": "Youth Development",
+    "short_description": "Builds life skills for adolescents and job skills for young adults.",
+    "description": "Magic Bus works with young people in India as they move from school into work. Activity-based lessons build teamwork and confidence, while livelihood programmes prepare young adults for employment.",
+    "website": "https://www.magicbus.org/",
+    "is_featured": false
+  },
+  {
+    "id": "cd61bcda-76ea-4ee9-8ab9-9c69b470f009",
+    "name": "WaterAid India",
+    "category": "Water & Sanitation",
+    "short_description": "Works with communities to improve drinking water and sanitation.",
+    "description": "WaterAid India supports access to safe water, toilets and handwashing facilities. Its work includes helping communities and schools develop lasting hygiene practices.",
+    "website": "https://www.wateraid.org/in/",
+    "is_featured": false
+  }
+]

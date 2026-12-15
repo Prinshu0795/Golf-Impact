@@ -43,6 +43,10 @@ CREATE TABLE IF NOT EXISTS charities (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+ALTER TABLE public.charities ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.charities FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.charities TO service_role;
+
 -- Add foreign key for users.charity_id after charities table is created
 ALTER TABLE users ADD CONSTRAINT fk_users_charity 
   FOREIGN KEY (charity_id) REFERENCES charities(id) ON DELETE SET NULL;
@@ -235,12 +239,18 @@ CREATE TRIGGER update_winner_verifications_updated_at BEFORE UPDATE ON winner_ve
 -- ============================================================
 -- SEED DATA - Charities
 -- ============================================================
-INSERT INTO charities (name, description, short_description, category, is_active, is_featured) VALUES
-('St. Jude Children''s Research Hospital', 'St. Jude Children''s Research Hospital is a nonprofit medical facility that treats children with cancer and other life-threatening diseases. Treatments developed here have helped push the overall childhood cancer survival rate from 20% to more than 80% since opening in 1962.', 'Helping children fight cancer and other life-threatening diseases.', 'Healthcare', true, true),
-('American Red Cross', 'The American Red Cross prevents and alleviates human suffering in the face of emergencies by mobilizing the power of volunteers and the generosity of donors.', 'Providing emergency assistance, disaster relief, and education.', 'Humanitarian', true, false),
-('Habitat for Humanity', 'Habitat for Humanity is a nonprofit housing organization working in local communities across all 50 states and in more than 70 countries around the world to build or improve homes for families in need.', 'Building affordable homes for families in need worldwide.', 'Housing', true, false),
-('World Wildlife Fund', 'WWF works to sustain the natural world for the benefit of people and wildlife, collaborating with partners from local to global levels in nearly 100 countries.', 'Protecting wildlife and natural habitats worldwide.', 'Environment', true, false),
-('Feeding America', 'Feeding America is the largest hunger-relief organization in the United States. Through a network of food banks, statewide food bank associations, and food pantries, we help provide food to millions of Americans.', 'Fighting hunger and food insecurity across America.', 'Food Security', true, false);
+INSERT INTO public.charities (id, name, category, short_description, description, website, is_featured) VALUES
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f000', 'The Akshaya Patra Foundation', 'Food Security', 'Provides cooked meals for children in Indian schools.', 'The Akshaya Patra Foundation runs school kitchens and delivers midday meals through the PM POSHAN programme. Its work helps children attend school and learn without going hungry.', 'https://www.akshayapatra.org/', true),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f001', 'CRY – Child Rights and You', 'Child Rights', 'Helps children stay in school and grow up safe and healthy.', 'CRY works with local organisations across India on child nutrition, education and protection. Its projects address barriers such as child labour and early marriage.', 'https://www.cry.org/', true),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f002', 'Wildlife Trust of India', 'Environment', 'Protects wildlife and helps communities live alongside wild animals.', 'Wildlife Trust of India works with forest departments and local communities to protect threatened species. Its projects include elephant conservation in Meghalaya and marine wildlife protection along the Indian coast.', 'https://www.wti.org.in/', true),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f003', 'Goonj', 'Community Development', 'Connects surplus clothing and supplies with village-led projects.', 'Goonj collects and sorts reusable materials from cities across India. Rural communities identify local priorities, such as repairing roads or restoring ponds, and receive essential supplies in recognition of their work.', 'https://goonj.org/', false),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f004', 'HelpAge India', 'Elder Care', 'Brings healthcare and practical support to older people.', 'HelpAge India provides older adults with access to primary healthcare, including mobile services. It also supports livelihoods and helps older people understand and exercise their rights.', 'https://www.helpageindia.org/', false),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f005', 'Pratham Education Foundation', 'Education', 'Helps children build reading and maths skills.', 'Pratham works with families, schools and governments in India. Its Teaching at the Right Level approach groups children by their current skills so they can practise reading and arithmetic at a suitable pace.', 'https://www.pratham.org/', false),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f006', 'Smile Foundation', 'Education', 'Supports school education for children from underserved communities.', 'Smile Foundation works with schools and communities across India to help children access education. Its programmes include learning support and scholarships for students continuing their studies.', 'https://www.smilefoundationindia.org/', false),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f007', 'Educate Girls', 'Education', 'Helps girls who are out of school return to the classroom.', 'Educate Girls works with volunteers, families and government schools in rural India to identify girls who are missing out on education. It supports enrolment and helps children strengthen basic learning skills.', 'https://www.educategirls.ngo/', false),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f008', 'Magic Bus India Foundation', 'Youth Development', 'Builds life skills for adolescents and job skills for young adults.', 'Magic Bus works with young people in India as they move from school into work. Activity-based lessons build teamwork and confidence, while livelihood programmes prepare young adults for employment.', 'https://www.magicbus.org/', false),
+('cd61bcda-76ea-4ee9-8ab9-9c69b470f009', 'WaterAid India', 'Water & Sanitation', 'Works with communities to improve drinking water and sanitation.', 'WaterAid India supports access to safe water, toilets and handwashing facilities. Its work includes helping communities and schools develop lasting hygiene practices.', 'https://www.wateraid.org/in/', false)
+ON CONFLICT (id) DO NOTHING;
 
 -- ============================================================
 -- MIGRATION: Stripe ? Razorpay (Run for EXISTING databases)
@@ -299,7 +309,8 @@ BEGIN
     WHERE id = verification_id AND status = 'approved' FOR UPDATE;
   IF NOT FOUND THEN RETURN NULL; END IF;
   SELECT * INTO golfer FROM users WHERE id = prize.user_id FOR SHARE;
-  IF golfer.charity_id IS NULL THEN RETURN jsonb_build_object('missing_charity', true); END IF;
+  PERFORM 1 FROM charities WHERE id = golfer.charity_id AND is_active FOR SHARE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('missing_charity', true); END IF;
   share := round(prize.prize_amount * coalesce(golfer.donation_pct, 10) / 100, 2);
   INSERT INTO charity_donations (draw_id, charity_id, user_id, amount, type, status)
     VALUES (prize.draw_id, golfer.charity_id, golfer.id, share, 'prize_percentage', 'pending');

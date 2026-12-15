@@ -19,7 +19,7 @@ const INITIAL_DATA = {
       password_hash: '$2b$10$TV02xs4gaqddnwtw18/iB.b3zvadHQsMFyFhtXz/yuVy0Qr0aWBJq',
       full_name: 'Test Golfer',
       role: 'user',
-      charity_id: '11111111-1111-1111-1111-111111111111',
+      charity_id: null,
       donation_pct: 10,
       avatar_url: null,
       phone: '+91 9876543211',
@@ -28,108 +28,11 @@ const INITIAL_DATA = {
       updated_at: new Date().toISOString()
     }
   ],
-  charities: [
-    {
-      id: '11111111-1111-1111-1111-111111111111',
-      name: 'Junior Golf Foundation India',
-      short_description: 'Empowering underprivileged youth through professional athletic coaching, golf training, and educational scholarships.',
-      description: 'The Junior Golf Foundation India provides grassroots opportunities for young aspiring athletes from economically disadvantaged backgrounds. Through structured coaching clinics, equipment grants, and academic support, we nurture talent and open pathways to national sports representation.',
-      image_url: 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?w=600&auto=format&fit=crop&q=80',
-      banner_url: 'https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?w=1200&auto=format&fit=crop&q=80',
-      website: 'https://juniorgolffoundation.org',
-      category: 'Education & Youth',
-      is_active: true,
-      is_featured: true,
-      total_raised: 185000,
-      created_at: new Date('2024-01-01').toISOString(),
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: '22222222-2222-2222-2222-222222222222',
-      name: 'Clean Water & Greens Initiative',
-      short_description: 'Installing solar-powered clean drinking water filtration units in rural communities adjacent to golf courses.',
-      description: 'Water scarcity disproportionately affects agrarian villages surrounding major golf resorts. Our initiative funds decentralized water purification plants, rainwater harvesting basins, and groundwater recharging infrastructure, delivering over 50,000 liters of safe drinking water daily.',
-      image_url: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&auto=format&fit=crop&q=80',
-      banner_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&auto=format&fit=crop&q=80',
-      website: 'https://cleanwatergreens.org',
-      category: 'Environment',
-      is_active: true,
-      is_featured: true,
-      total_raised: 125000,
-      created_at: new Date('2024-01-01').toISOString(),
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: '33333333-3333-3333-3333-333333333333',
-      name: 'Caddie Care & Welfare Trust',
-      short_description: 'Providing comprehensive medical insurance, emergency relief funds, and vocational training for golf course caddies.',
-      description: 'Caddies are the unsung backbone of every golf course. The Caddie Care Trust delivers comprehensive health screenings, orthopedic emergency coverage, and educational stipends for caddie dependents across major golfing centers.',
-      image_url: 'https://images.unsplash.com/photo-1593111774240-d529f12cf4bb?w=600&auto=format&fit=crop&q=80',
-      banner_url: 'https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?w=1200&auto=format&fit=crop&q=80',
-      website: 'https://caddiecaretrust.org',
-      category: 'Healthcare & Welfare',
-      is_active: true,
-      is_featured: true,
-      total_raised: 92000,
-      created_at: new Date('2024-01-01').toISOString(),
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: '44444444-4444-4444-4444-444444444444',
-      name: 'Grassroots Sports Development Fund',
-      short_description: 'Building multi-sport playgrounds and equipment banks in regional public schools.',
-      description: 'Creating physical literacy and Olympic sports pathways by providing verified equipment kits and dedicated coach training in rural public schools.',
-      image_url: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600&auto=format&fit=crop&q=80',
-      banner_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&auto=format&fit=crop&q=80',
-      website: 'https://grassrootssports.org',
-      category: 'Sports',
-      is_active: true,
-      is_featured: false,
-      total_raised: 45000,
-      created_at: new Date('2024-01-01').toISOString(),
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: '55555555-5555-5555-5555-555555555555',
-      name: 'Retired Groundkeepers Relief Fund',
-      short_description: 'Pensions and specialist orthopedic treatments for retired golf course groundskeepers.',
-      description: 'Dedicated to the elderly turf and greenkeeping workers who maintained courses for decades without formal retirement benefits.',
-      image_url: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=600&auto=format&fit=crop&q=80',
-      banner_url: 'https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?w=1200&auto=format&fit=crop&q=80',
-      website: 'https://groundkeepersrelief.org',
-      category: 'Healthcare & Welfare',
-      is_active: true,
-      is_featured: false,
-      total_raised: 38000,
-      created_at: new Date('2024-01-01').toISOString(),
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: '66666666-6666-6666-6666-666666666666',
-      name: 'Wildlife Green Corridors',
-      short_description: 'Protecting and rewilding avian habitat buffer zones around golf club landscapes.',
-      description: 'Partnering with certified golf courses to maintain pesticide-free ecological wetlands and migratory bird nesting corridors.',
-      image_url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&auto=format&fit=crop&q=80',
-      banner_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&auto=format&fit=crop&q=80',
-      website: 'https://wildlifegreencorridors.org',
-      category: 'Environment',
-      is_active: true,
-      is_featured: false,
-      total_raised: 28000,
-      created_at: new Date('2024-01-01').toISOString(),
-      updated_at: new Date().toISOString()
-    }
-  ],
-  charity_events: [
-    {
-      id: 'e1111111-1111-1111-1111-111111111111',
-      charity_id: '11111111-1111-1111-1111-111111111111',
-      title: 'Annual Youth Invitational Championship',
-      description: 'Showcasing 64 talented young golfers with direct scholarship awards.',
-      event_date: new Date(Date.now() + 86400000 * 14).toISOString(),
-      image_url: 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?w=600&auto=format&fit=crop&q=80'
-    }
-  ],
+  charities: require('./charities.json').map(charity => ({
+    ...charity, is_active:true, total_raised:0,
+    created_at:new Date().toISOString(), updated_at:new Date().toISOString()
+  })),
+  charity_events: [],
   draws: [
     {
       id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
@@ -522,7 +425,7 @@ const localDb = {
     const prize = data.winner_verifications.find(v => v.id === verification_id && v.status === 'approved');
     if (!prize) return {data:null};
     const golfer = data.users.find(u => u.id === prize.user_id);
-    if (!golfer?.charity_id) return {data:{missing_charity:true}};
+    if (!data.charities.some(c => c.id === golfer?.charity_id && c.is_active)) return {data:{missing_charity:true}};
     const donation = Math.round(Math.round(prize.prize_amount * 100) *
       Math.round((golfer.donation_pct ?? 10) * 100) / 10000) / 100;
     prize.status = 'paid';
