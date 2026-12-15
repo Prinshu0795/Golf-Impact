@@ -1,4 +1,4 @@
-const { verifyToken } = require('../config/jwt');
+const { verifyToken, sessionTag } = require('../config/jwt');
 const supabase = require('../config/supabase');
 
 const authenticate = async (req, res, next) => {
@@ -19,7 +19,7 @@ const authenticate = async (req, res, next) => {
     // Fetch fresh user data
     const { data: user, error } = await supabase
       .from('users')
-      .select('id, email, full_name, role, is_active, charity_id, donation_pct')
+      .select('id, email, full_name, role, password_hash, is_active, charity_id, donation_pct')
       .eq('id', decoded.id)
       .single();
 
@@ -31,6 +31,10 @@ const authenticate = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Your account has been deactivated. Contact support.' });
     }
 
+    if (decoded.session !== sessionTag(user)) {
+      return res.status(401).json({ success:false, message:'Please sign in again.' });
+    }
+    delete user.password_hash;
     req.user = user;
     next();
   } catch (err) {

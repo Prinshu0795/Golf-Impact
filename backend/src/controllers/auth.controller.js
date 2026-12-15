@@ -2,14 +2,35 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const supabase = require('../config/supabase');
-const { signToken, cookieOptions } = require('../config/jwt');
+const { issueSession, cookieOptions } = require('../config/jwt');
+const {signupEmail, sendCode, challenge} = require('../services/verification');
+
+async function registered(email) {
+  const {data,error} = await supabase.from('users').select('id').eq('email',email).limit(1);
+  if (error) throw error;
+  return data.length > 0;
+}
+
+async function requestCode(req,res) {
+  const email = signupEmail(req.body?.email);
+  if (!email) return res.status(400).json({message:'Enter a valid, non-disposable email address.'});
+  try {
+    if (await registered(email)) return res.status(409).json({message:'An account already exists. Please sign in.'});
+    if (!await sendCode(email)) return res.status(429).json({message:'Wait one minute before requesting a new code.'});
+    return res.status(202).json({success:true,message:'Check your inbox for a six-digit code.'});
+  } catch {
+    return res.status(503).json({message:'Unable to send a verification code. Please try again later.'});
+  }
+}
+
 // POST /api/auth/signup
 const signup = async (req, res, next) => {
   try {
-    const { email, password, full_name, charity_id, donation_pct = 10 } = req.body;
+    const { password, full_name, charity_id, donation_pct = 10, code } = req.body || {};
+    const email = signupEmail(req.body?.email);
 
     // Validation
-    if (!email || !password || !full_name) {
+    if (!email || typeof password !== 'string' || typeof full_name !== 'string' || !full_name.trim()) {
       return res.status(400).json({ success: false, message: 'Email, password, and full name are required.' });
     }
     if (password.length < 8) {
@@ -19,15 +40,11 @@ const signup = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Donation percentage must be between 10% and 100%.' });
     }
 
-    // Check if user exists
-    const { data: existingUser } = await supabase
-      .from('users')
-      .select('id')
-      .eq('email', email.toLowerCase())
-      .single();
-
-    if (existingUser) {
-      return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
+    if (await registered(email)) {
+      return res.status(409).json({message:'An account already exists. Please sign in.'});
+    }
+    if (typeof code !== 'string' || !/^[0-9]{6}$/.test(code) || !await challenge(email,code,'verify')) {
+      return res.status(400).json({message:'Invalid or expired verification code. Check your email or request a new code.'});
     }
 
     // Hash password
@@ -37,7 +54,8 @@ const signup = async (req, res, next) => {
     const { data: user, error } = await supabase
       .from('users')
       .insert({
-        email: email.toLowerCase(),
+        email,
+        email_verified_at: new Date().toISOString(),
         password_hash,
         full_name,
         charity_id: charity_id || null,
@@ -49,7 +67,7 @@ const signup = async (req, res, next) => {
     if (error) throw error;
 
     // Sign token
-    const token = signToken({ id: user.id, email: user.email, role: user.role });
+    const token = issueSession({...user,password_hash});
     res.cookie('token', token, cookieOptions);
 
     res.status(201).json({
@@ -92,7 +110,7 @@ const login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
-    const token = signToken({ id: user.id, email: user.email, role: user.role });
+    const token = issueSession(user);
     res.cookie('token', token, cookieOptions);
 
     const { password_hash, ...userWithoutPassword } = user;
@@ -165,9 +183,12 @@ const changePassword = async (req, res, next) => {
     }
 
     const password_hash = await bcrypt.hash(new_password, 12);
-    await supabase.from('users').update({ password_hash }).eq('id', req.user.id);
+    const {error:updateError} = await supabase.from('users').update({ password_hash }).eq('id', req.user.id);
+    if (updateError) throw updateError;
+    const token = issueSession({...req.user,password_hash});
+    res.cookie('token',token,cookieOptions);
 
-    res.json({ success: true, message: 'Password changed successfully.' });
+    res.json({ success: true, token, message: 'Password changed successfully.' });
   } catch (err) {
     next(err);
   }
@@ -270,4 +291,4 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
-module.exports = { signup, login, logout, getMe, changePassword, forgotPassword, resetPassword };
+module.exports = { requestCode, signup, login, logout, getMe, changePassword, forgotPassword, resetPassword };

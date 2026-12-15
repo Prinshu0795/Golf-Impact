@@ -5,14 +5,21 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'golf-impact-'));
 Object.assign(process.env, {
-  USE_LOCAL_DB: 'true', LOCAL_DB_DIR: dir, NODE_ENV: 'test',
+  SMTP_HOST:'test.invalid', SMTP_USER:'mock', SMTP_PASS:'mock', USE_LOCAL_DB: 'true', LOCAL_DB_DIR: dir, NODE_ENV: 'test',
   JWT_SECRET: crypto.randomUUID(), RAZORPAY_SECRET: crypto.randomUUID(),
   RAZORPAY_WEBHOOK_SECRET: crypto.randomUUID(), RAZORPAY_KEY_ID: 'test'
 });
+let sent, failMail = false;
+require('nodemailer').createTransport = () => ({
+  async sendMail({text}) {
+    if (failMail) throw new Error('offline');
+    sent = text.match(/\b\d{6}\b/)[0];
+  }
+});
 const app = require('../index');
 const db = require('../src/config/supabase');
-const { signToken } = require('../src/config/jwt');
-const account = { full_name:'Sample Player', email:'player@example.test', password:'test-account-123' };
+const { issueSession } = require('../src/config/jwt');
+const account = { full_name:'Sample Player', email:'player@golfimpact.org', password:'test-account-123' };
 let server, base, player, admin;
 
 async function request(url, token, body, expected = 200, method = body ? 'POST' : 'GET') {
@@ -30,9 +37,14 @@ before(async () => {
   server = app.listen(0, '127.0.0.1');
   await require('node:events').once(server, 'listening');
   base = 'http://127.0.0.1:' + server.address().port + '/api';
-  player = (await request('/auth/signup', null, account, 201)).token;
-  const {data} = await db.from('users').select('id').eq('role','admin').single();
-  admin = signToken({id:data.id});
+  await request('/auth/signup-code', null, account, 202);
+  await request('/auth/signup-code', null, account, 429);
+  await request('/auth/signup', null, account, 400);
+  await request('/auth/signup', null, {...account,code:'000000'}, 400);
+  await request('/auth/signup', null, {...account,email:'other@golfimpact.org',code:sent}, 400);
+  player = (await request('/auth/signup', null, {...account, code:sent}, 201)).token;
+  const {data} = await db.from('users').insert({email:'admin@example.test',role:'admin',is_active:true}).select().single();
+  admin = issueSession(data);
 });
 after(async () => {
   await new Promise(resolve => server.close(resolve));
@@ -136,4 +148,41 @@ test('approved payout creates exactly one pending donation', async () => {
   const {data} = await db.from('charity_donations').select('*').eq('user_id',user.id);
   assert.equal(data.length,1);
   assert.equal(data[0].status,'pending');
+});
+
+test('rejects dummy addresses and fails closed on delivery errors', async () => {
+  for (const email of ['bad','a@example.com','a@example.test','a@mailinator.com','x..y@gmail.com']) {
+    await request('/auth/signup-code', null, {email}, 400);
+  }
+  const email = 'other@golfimpact.org';
+  failMail = true;
+  await request('/auth/signup-code', null, {email}, 503);
+  failMail = false;
+  await request('/auth/signup-code', null, {email}, 202);
+  for (let i=0;i<5;i++) await request('/auth/signup',null,{...account,email,code:'000000'},400);
+  await request('/auth/signup',null,{...account,email,code:sent},400);
+});
+
+test('verification codes expire and cannot be reused', async () => {
+  const {challenge} = require('../src/services/verification');
+  const check = op => challenge('expiry@golfimpact.org','123456',op);
+  assert.ok(await check('issue'));
+  assert.ok(await check('verify'));
+  assert.equal(await check('verify'),false);
+  assert.ok(await check('issue'));
+  const now = Date.now;
+  try {
+    Date.now = () => now()+601000;
+    assert.equal(await check('verify'),false);
+  } finally { Date.now = now; }
+});
+
+test('password and role changes invalidate previous sessions', async () => {
+  const {token} = await request('/auth/change-password',player,{
+    current_password:account.password,new_password:'changed-test-123'
+  },200,'PUT');
+  await request('/auth/me',player,undefined,401);
+  await request('/auth/me',token);
+  await db.from('users').update({role:'admin'}).eq('email',account.email);
+  await request('/admin/users',token,undefined,401);
 });

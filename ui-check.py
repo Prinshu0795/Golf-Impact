@@ -1,8 +1,13 @@
 import os, subprocess, tempfile, time, atexit
 data=tempfile.TemporaryDirectory()
 env=dict(os.environ, LOCAL_DB_DIR=data.name, PORT='5081', USE_LOCAL_DB='true', NODE_ENV='development', VITE_API_URL='http://127.0.0.1:5081/api')
+import pathlib
+stub=pathlib.Path(data.name)/'mail.cjs'
+stub.write_text(r'''const mail=require(require.resolve('nodemailer',{paths:[process.cwd()]}));
+mail.createTransport=()=>({sendMail:async ({text})=>require('node:fs').writeFileSync(require('node:path').join(__dirname,'code.txt'),text.match(/\b[0-9]{6}\b/)[0])})''')
+env.update(SMTP_HOST='test.invalid',SMTP_USER='mock',SMTP_PASS='mock')
 servers=[]
-for folder,args in [('backend',['index.js']),('frontend',['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5274','--strictPort'])]:
+for folder,args in [('backend',['--require',str(stub),'index.js']),('frontend',['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5274','--strictPort'])]:
  proc=subprocess.Popen(['node']+args,cwd=folder,env=env)
  servers.append(proc)
  atexit.register(proc.wait)
@@ -72,10 +77,13 @@ with sync_playwright() as w:
  p.wait_for_selector('#support-submit-btn',state='hidden')
  visit('/forgot-password')
  visit('/signup')
- email=uuid.uuid4().hex+'@example.test'
+ email=uuid.uuid4().hex+'@golfimpact.org'
  p.fill('#signup-name','Test Golfer')
  p.fill('#signup-email',email)
  p.fill('#signup-password','Example-test-402!')
+ p.click('#signup-submit')
+ p.wait_for_selector('#signup-code')
+ p.fill('#signup-code',(pathlib.Path(data.name)/'code.txt').read_text())
  p.click('#signup-submit')
  p.wait_for_url('**/dashboard')
  visit('/dashboard/scores')
@@ -128,12 +136,18 @@ with sync_playwright() as w:
  p.click('#login-submit')
  p.wait_for_url('**/dashboard')
  p.wait_for_load_state('networkidle')
+ p.get_by_text('Sign Out').first.click()
+ p.wait_for_url('http://127.0.0.1:5274/')
  import json, pathlib
  file=pathlib.Path(data.name)/'db.json'
  records=json.loads(file.read_text(encoding='utf8'))
  next(u for u in records['users'] if u['email']==email)['role']='admin'
  file.write_text(json.dumps(records),encoding='utf8')
- visit('/admin')
+ visit('/login')
+ p.fill('#login-email',email)
+ p.fill('#login-password','Changed-test-403!')
+ p.click('#login-submit')
+ p.wait_for_url('**/admin')
  for page in ['users','charities','support','winners','draws']:
   visit('/admin/'+page)
   assert '/admin/' in p.url

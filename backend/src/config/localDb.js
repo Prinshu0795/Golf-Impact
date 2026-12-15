@@ -14,20 +14,6 @@ if (!fs.existsSync(DATA_DIR)) {
 const INITIAL_DATA = {
   users: [
     {
-      id: '00000000-0000-0000-0000-000000000001',
-      email: 'admin@golfimpact.com',
-      password_hash: '$2b$10$oaxDK5MyaPwHiDaX7NRcrOyVLYW4IfbfnVFPGAQNabWWOesUisKoe',
-      full_name: 'Admin User',
-      role: 'admin',
-      charity_id: '11111111-1111-1111-1111-111111111111',
-      donation_pct: 10,
-      avatar_url: null,
-      phone: '+91 9876543210',
-      is_active: true,
-      created_at: new Date('2024-01-01').toISOString(),
-      updated_at: new Date().toISOString()
-    },
-    {
       id: '00000000-0000-0000-0000-000000000002',
       email: 'user@golfimpact.com',
       password_hash: '$2b$10$TV02xs4gaqddnwtw18/iB.b3zvadHQsMFyFhtXz/yuVy0Qr0aWBJq',
@@ -401,6 +387,9 @@ class QueryBuilder {
 
     if (this.action === 'insert') {
       const itemsToInsert = Array.isArray(this.insertPayload) ? this.insertPayload : [this.insertPayload];
+      if (this.tableName === 'users' && itemsToInsert.some(item => tableData.some(u=>u.email===item.email))) {
+        return {data:null, error:{code:'23505'}};
+      }
       const inserted = itemsToInsert.map(item => ({
         ...(this.tableName === 'users' ? {role:'user', is_active:true} : {}),
         ...(this.tableName === 'charities' ? {is_active:true, total_raised:0} : {}),
@@ -504,7 +493,30 @@ class QueryBuilder {
 }
 
 const localDb = {
-  async rpc(name, {verification_id}) {
+  async rpc(name, params) {
+    if (name === 'signup_challenge') {
+      const {address_digest:key, code_digest:hash, operation} = params;
+      const data = loadDb();
+      const now = Date.now();
+      data.signup_challenges = (data.signup_challenges || []).filter(c => c.sent > now - 600000);
+      const saved = data.signup_challenges.find(c => c.key === key);
+      if (operation === 'issue') {
+        if (saved && now - saved.sent < 60000) return {data:false};
+        if (saved) data.signup_challenges.splice(data.signup_challenges.indexOf(saved),1);
+        data.signup_challenges.push({key,hash,sent:now,attempts:0});
+      } else {
+        if (!saved || (operation==='verify' && saved.attempts >= 5)) return {data:false};
+        if (operation==='verify') saved.attempts++;
+        if (saved.hash !== hash) {
+          saveDb(data);
+          return {data:false};
+        }
+        data.signup_challenges.splice(data.signup_challenges.indexOf(saved),1);
+      }
+      saveDb(data);
+      return {data:true};
+    }
+    const {verification_id} = params;
     if (name !== 'record_prize_payout') throw new Error('Unsupported local operation');
     const data = loadDb();
     const prize = data.winner_verifications.find(v => v.id === verification_id && v.status === 'approved');

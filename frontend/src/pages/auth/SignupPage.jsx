@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { charityService } from '../../services';
+import { authService, charityService } from '../../services';
 import { Eye, EyeOff, Mail, Lock, User, Heart } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 
@@ -22,10 +22,37 @@ export default function SignupPage() {
     charityService.getCharities().then((res) => setCharities(res.charities || [])).catch(() => { });
   }, []);
 
-  const onSubmit = async (data) => {
+  const [address, setAddress] = useState('');
+  const [code, setCode] = useState('');
+  const [remaining, setRemaining] = useState(0);
+
+  useEffect(() => {
+    if (!remaining) return;
+    const timer = setTimeout(() => setRemaining(remaining - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [remaining]);
+
+  const sendCode = async (email) => {
     setLoading(true);
     try {
-      await signup(data);
+      await authService.requestCode(email);
+      setAddress(email);
+      setCode('');
+      setRemaining(60);
+      success('Verification code sent. Check your inbox.');
+    } catch (err) {
+      error(err.message || 'Unable to send code. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onSubmit = async (data) => {
+    if (loading) return;
+    if (!address) return sendCode(data.email.trim());
+    setLoading(true);
+    try {
+      await signup({...data, email:address, code});
       success('Account created! Welcome to Golf Impact 🎯');
       navigate('/dashboard');
     } catch (err) {
@@ -46,11 +73,14 @@ export default function SignupPage() {
         style={{ width: '100%', maxWidth: '480px', position: 'relative', zIndex: 1 }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <BrandLogo/>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.25rem' }}>Create Your Account</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Join Golf Impact and start making a difference</p>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.25rem' }}>{address ? 'Check your inbox' : 'Create Your Account'}</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{address
+            ? <>Enter the code sent to <strong style={{overflowWrap:'anywhere'}}>{address}</strong>. It expires in 10 minutes.</>
+            : 'Join Golf Impact and start making a difference'}</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} style={{ background: 'var(--bg-card)', border: '1px solid var(--bg-border-light)', borderRadius: '20px', padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div style={{display:address ? 'none' : 'contents'}}>
           {/* Full Name */}
           <div>
             <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Full Name</label>
@@ -118,9 +148,26 @@ export default function SignupPage() {
             </div>
           </div>
 
+          </div>
+          {address && <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}>
+            <label htmlFor="signup-code">Six-digit verification code</label>
+            <input id="signup-code" className="input-field" autoFocus required autoComplete="one-time-code"
+              inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="000000" value={code}
+              onChange={event => setCode(event.target.value.replace(/[^0-9]/g,''))}
+              style={{textAlign:'center',letterSpacing:'0.35em',fontSize:'1.5rem',marginTop:'0.6rem'}} />
+            <div style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:'0.75rem',marginTop:'1rem'}}>
+              <button type="button" disabled={loading} style={{color:'var(--color-primary)'}}
+                onClick={() => {setAddress(''); setCode('');}}>Change email</button>
+              <button type="button" disabled={loading || remaining > 0} onClick={() => sendCode(address)}
+                style={{color:remaining ? 'var(--text-muted)' : 'var(--color-primary)'}}>
+                {remaining ? 'Resend in ' + remaining + 's' : 'Resend code'}
+              </button>
+            </div>
+          </motion.div>}
+
           <button type="submit" className="btn-primary" id="signup-submit" disabled={loading}
             style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-            {loading ? <><Spinner size={18} color="white" /> Creating account...</> : 'Create Account 🎯'}
+            {loading ? <><Spinner size={18} color="white" /> {address ? 'Verifying...' : 'Sending code...'}</> : address ? 'Verify & create account' : 'Send verification code'}
           </button>
 
           <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>

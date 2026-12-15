@@ -100,7 +100,15 @@ winner_verifications - Winner proof & review
 - Admin approve/reject with notes
 - Mark as paid status
 
+### Email verification
+
+Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS on the backend and use a strong JWT_SECRET shared by every instance. Apply the signup_challenges table, function and permissions at the end of backend/src/config/schema.sql before deploying. The backend needs the Supabase service role key. Keep it off the client.
+
+POST /api/auth/signup-code accepts an email address. Submit the six-digit code with the signup form within ten minutes. Five attempts are allowed per code. Requesting another code after one minute replaces the previous one. Existing accounts can sign in as before. Password or role changes invalidate previous sessions.
+
 ### 👑 Admin Panel
+
+There is no default administrator. Promote an existing verified user in the database, then sign in again.
 - Analytics dashboard
 - User management
 - Draw configuration & publishing

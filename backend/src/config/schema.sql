@@ -243,13 +243,6 @@ INSERT INTO charities (name, description, short_description, category, is_active
 ('Feeding America', 'Feeding America is the largest hunger-relief organization in the United States. Through a network of food banks, statewide food bank associations, and food pantries, we help provide food to millions of Americans.', 'Fighting hunger and food insecurity across America.', 'Food Security', true, false);
 
 -- ============================================================
--- SEED DATA - Admin User (password: Admin@123)
--- ============================================================
--- Note: Replace password_hash with actual bcrypt hash
--- bcrypt hash for "Admin@123": $2a$10$... (generate with bcrypt)
--- Run this after your first server start or manually update
-
--- ============================================================
 -- MIGRATION: Stripe ? Razorpay (Run for EXISTING databases)
 -- ============================================================
 -- Safe to run multiple times (IF NOT EXISTS guards)
@@ -317,3 +310,49 @@ END;
 $$;
 REVOKE EXECUTE ON FUNCTION public.record_prize_payout(UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.record_prize_payout(UUID) TO service_role;
+
+-- Verified signup and backend-only account access
+alter table public.users enable row level security;
+revoke all on table public.users from public, anon, authenticated;
+grant select, insert, update, delete on public.users to service_role;
+alter table public.users add column if not exists email_verified_at timestamptz;
+
+create table if not exists public.signup_challenges (
+  address_key text primary key,
+  code_hash text not null,
+  sent_at timestamptz not null default now(),
+  attempts integer not null default 0
+);
+alter table public.signup_challenges enable row level security;
+revoke all on table public.signup_challenges from public, anon, authenticated;
+grant select, insert, update, delete on public.signup_challenges to service_role;
+
+create or replace function public.signup_challenge(address_digest text, code_digest text, operation text)
+returns boolean language plpgsql security invoker set search_path = '' as $$
+declare
+  saved public.signup_challenges%rowtype;
+begin
+  if operation = 'issue' then
+    delete from public.signup_challenges where sent_at < now() - interval '10 minutes';
+    insert into public.signup_challenges as c (address_key,code_hash)
+      values (address_digest,code_digest)
+      on conflict (address_key) do update set code_hash=excluded.code_hash, sent_at=now(), attempts=0
+      where c.sent_at <= now() - interval '60 seconds';
+    return found;
+  elsif operation = 'cancel' then
+    delete from public.signup_challenges where address_key=address_digest and code_hash=code_digest;
+    return found;
+  elsif operation = 'verify' then
+    update public.signup_challenges set attempts=attempts+1
+      where address_key=address_digest and sent_at > now() - interval '10 minutes' and attempts < 5
+      returning * into saved;
+    if found and saved.code_hash=code_digest then
+      delete from public.signup_challenges where address_key=address_digest;
+      return true;
+    end if;
+  end if;
+  return false;
+end;
+$$;
+revoke execute on function public.signup_challenge(text,text,text) from public, anon, authenticated;
+grant execute on function public.signup_challenge(text,text,text) to service_role;

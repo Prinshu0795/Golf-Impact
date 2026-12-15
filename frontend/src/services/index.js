@@ -1,6 +1,7 @@
 import api from './api';
 
 export const authService = {
+  requestCode: (email) => api.post('/auth/signup-code', {email}),
   signup: (data) => api.post('/auth/signup', data),
   login: (data) => api.post('/auth/login', data),
   logout: () => api.post('/auth/logout'),

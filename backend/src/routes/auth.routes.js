@@ -1,7 +1,8 @@
 const router = require('express').Router();
-const { signup, login, logout, getMe, changePassword, forgotPassword, resetPassword } = require('../controllers/auth.controller');
+const { requestCode, signup, login, logout, getMe, changePassword, forgotPassword, resetPassword } = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/auth');
 
+router.post('/signup-code', requestCode);
 router.post('/signup', signup);
 router.post('/login', login);
 router.post('/logout', logout);

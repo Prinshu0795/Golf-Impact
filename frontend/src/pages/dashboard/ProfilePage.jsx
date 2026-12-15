@@ -33,7 +33,8 @@ export default function ProfilePage() {
   const onPasswordSave = async (data) => {
     setSavingPw(true);
     try {
-      await api.put('/auth/change-password', { current_password: data.current_password, new_password: data.new_password });
+      const {token} = await api.put('/auth/change-password', { current_password: data.current_password, new_password: data.new_password });
+      localStorage.setItem('gi_token', token);
       success('Password changed successfully!');
       resetPw();
     } catch (e) { error(e.message); }

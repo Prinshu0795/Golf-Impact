@@ -19,9 +19,9 @@ export default function LoginPage() {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
-      await login(data);
+      const result = await login(data);
       success('Welcome back!');
-      navigate('/dashboard');
+      navigate(result.user.role === 'admin' ? '/admin' : '/dashboard');
     } catch (err) {
       error(err.message || 'Login failed. Please try again.');
     } finally {
